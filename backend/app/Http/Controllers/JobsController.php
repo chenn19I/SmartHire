@@ -95,24 +95,7 @@ class JobsController extends Controller
             ], 403);
         }
 
-        $data = $request->all();
-        $data['company_profiles_id'] = $company->id;
-
-        $validator = Validator::make($data, [
-            'company_profiles_id' => 'required|integer|exists:company_profiles,id',
-            'job_title' => 'required|string|max:255',
-            'location' => 'required|string|max:255',
-            'job_type' => 'required|in:Full-time,Part-time,Internship,Freelance,Kontrak',
-            'experience_level' => 'required|in:Fresh Graduate,Entry Level,Mid Level,Senior Level,Manajerial',
-            'salary' => 'required|integer|min:0',
-            'job_description' => 'required|string|min:20',
-            'status' => 'required|in:Draft,Published,Closed',
-            'kategori' => 'required|string',
-            'skills' => 'required|array|min:1',
-            'skills.*' => 'required|string|max:50',
-            'requirements' => 'nullable|array',
-            'requirements.*' => 'required|string|max:255',
-        ]);
+        $validator = $this->validateJobPayload($request, $company->id);
 
         if ($validator->fails()) {
             return response()->json([
@@ -126,18 +109,21 @@ class JobsController extends Controller
             $job = DB::transaction(function () use ($request, $company) {
                 $newJob = Jobs::create([
                     'company_profiles_id' => $company->id,
-                    'job_title' => $request->job_title,
-                    'location' => $request->location,
+                    'job_title' => trim((string) $request->job_title),
+                    'location' => trim((string) $request->location),
                     'job_type' => $request->job_type,
                     'experience_level' => $request->experience_level,
-                    'salary' => $request->salary,
-                    'job_description' => $request->job_description,
+                    'salary' => (int) $request->salary,
+                    'job_description' => (string) ($request->job_description ?? ''),
                     'status' => $request->status,
-                    'kategori' => $request->kategori,
+                    'kategori' => trim((string) $request->kategori),
                 ]);
 
-                $newJob->skills()->attach($this->resolveSkillIds($request->skills));
-                $this->syncRequirements($newJob, $request->requirements ?? []);
+                $skillIds = $this->resolveSkillIds($request->input('skills', []) ?? []);
+                if (!empty($skillIds)) {
+                    $newJob->skills()->attach($skillIds);
+                }
+                $this->syncRequirements($newJob, $request->input('requirements', []) ?? []);
 
                 return $newJob;
             });
@@ -206,20 +192,7 @@ class JobsController extends Controller
             ], 404);
         }
 
-        $validator = Validator::make($request->all(), [
-            'job_title' => 'required|string|max:255',
-            'location' => 'required|string|max:255',
-            'job_type' => 'required|in:Full-time,Part-time,Internship,Freelance,Kontrak',
-            'experience_level' => 'required|in:Fresh Graduate,Entry Level,Mid Level,Senior Level,Manajerial',
-            'salary' => 'required|integer|min:0',
-            'job_description' => 'required|string|min:20',
-            'status' => 'required|in:Draft,Published,Closed',
-            'kategori' => 'required|string',
-            'skills' => 'required|array|min:1',
-            'skills.*' => 'required|string|max:50',
-            'requirements' => 'nullable|array',
-            'requirements.*' => 'required|string|max:255',
-        ]);
+        $validator = $this->validateJobPayload($request);
 
         if ($validator->fails()) {
             return response()->json([
@@ -232,21 +205,21 @@ class JobsController extends Controller
         try {
             $updatedJob = DB::transaction(function () use ($request, $job) {
                 $job->update([
-                    'job_title' => $request->job_title,
-                    'location' => $request->location,
+                    'job_title' => trim((string) $request->job_title),
+                    'location' => trim((string) $request->location),
                     'job_type' => $request->job_type,
                     'experience_level' => $request->experience_level,
-                    'salary' => $request->salary,
-                    'job_description' => $request->job_description,
+                    'salary' => (int) $request->salary,
+                    'job_description' => (string) ($request->job_description ?? ''),
                     'status' => $request->status,
-                    'kategori' => $request->kategori,
+                    'kategori' => trim((string) $request->kategori),
                 ]);
 
-                $job->skills()->sync($this->resolveSkillIds($request->skills));
+                $job->skills()->sync($this->resolveSkillIds($request->input('skills', []) ?? []));
 
                 if ($request->has('requirements')) {
                     $job->requirements()->delete();
-                    $this->syncRequirements($job, $request->requirements ?? []);
+                    $this->syncRequirements($job, $request->input('requirements', []) ?? []);
                 }
 
                 return $job;
@@ -337,6 +310,37 @@ class JobsController extends Controller
                 'message' => 'Terjadi kesalahan saat menghapus data: ' . $e->getMessage(),
             ], 500);
         }
+    }
+
+    protected function validateJobPayload(Request $request, ?int $companyProfileId = null)
+    {
+        $data = $request->all();
+        if ($companyProfileId !== null) {
+            $data['company_profiles_id'] = $companyProfileId;
+        }
+
+        $isDraft = ($data['status'] ?? 'Draft') === 'Draft';
+
+        $rules = [
+            'job_title' => 'required|string|max:255',
+            'location' => 'required|string|max:255',
+            'job_type' => 'required|in:Full-time,Part-time,Internship,Freelance,Kontrak',
+            'experience_level' => 'required|in:Fresh Graduate,Entry Level,Mid Level,Senior Level,Manajerial',
+            'salary' => 'required|integer|min:0|max:2147483647',
+            'job_description' => $isDraft ? 'nullable|string' : 'required|string|min:20',
+            'status' => 'required|in:Draft,Published,Closed',
+            'kategori' => 'required|string|max:255',
+            'skills' => $isDraft ? 'nullable|array' : 'required|array|min:1',
+            'skills.*' => 'required|string|max:50',
+            'requirements' => 'nullable|array',
+            'requirements.*' => 'required|string|max:1000',
+        ];
+
+        if ($companyProfileId !== null) {
+            $rules['company_profiles_id'] = 'required|integer|exists:company_profiles,id';
+        }
+
+        return Validator::make($data, $rules);
     }
 
     protected function resolveSkillIds(array $skillNames): array

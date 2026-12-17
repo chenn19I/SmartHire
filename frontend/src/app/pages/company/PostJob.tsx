@@ -214,18 +214,46 @@ export function PostJob() {
      Salary dikirim ke backend sebagai angka (tanpa titik/koma)
   ========================= */
 
-  const buildPayload = (status: string) => ({
-    title,
-    category,
-    location: getFinalLocation(),
-    salary: unformatRupiah(salary), // kirim angka murni ke backend
-    type: jobType,
-    experienceLevel: experience,
-    description,
-    skills,
-    requirements,
-    status,
-  });
+  const buildPayload = (status: string) => {
+    const pendingSkill = newSkill.trim();
+    const finalSkills =
+      pendingSkill && !skills.includes(pendingSkill)
+        ? [...skills, pendingSkill]
+        : skills;
+
+    const pendingReq = newRequirement.trim();
+    const finalRequirements = pendingReq
+      ? [...requirements, pendingReq]
+      : requirements;
+
+    return {
+      title: title.trim(),
+      category,
+      location: getFinalLocation().trim(),
+      salary: unformatRupiah(salary), // kirim angka murni ke backend
+      type: jobType,
+      experienceLevel: experience,
+      description: description.trim(),
+      skills: finalSkills,
+      requirements: finalRequirements,
+      status,
+    };
+  };
+
+  const validateBeforeSubmit = (
+    payload: ReturnType<typeof buildPayload>,
+    isDraft: boolean,
+  ): string | null => {
+    if (!payload.title) return "Nama posisi wajib diisi.";
+    if (!payload.location) return "Lokasi kerja wajib diisi.";
+    if (!isDraft && payload.description.length < 20) {
+      return "Deskripsi pekerjaan minimal 20 karakter.";
+    }
+    if (!isDraft && payload.skills.length === 0) {
+      return "Tambahkan minimal 1 keahlian yang dibutuhkan.";
+    }
+    return null;
+  };
 
   /* =========================
      POST JOB
@@ -235,12 +263,19 @@ export function PostJob() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const payload = buildPayload("Published");
+    const validationError = validateBeforeSubmit(payload, false);
+    if (validationError) {
+      toast.error(validationError);
+      return;
+    }
+
     setSubmitting(true);
 
     try {
       const res = jobId
-        ? await updateJob(jobId, buildPayload("Published"))
-        : await createJob(buildPayload("Published"));
+        ? await updateJob(jobId, payload)
+        : await createJob(payload);
 
       if (!res.success) {
         toast.error(res.error || "Gagal menyimpan lowongan");
@@ -267,11 +302,18 @@ export function PostJob() {
   ========================= */
 
   const saveDraft = async () => {
+    const payload = buildPayload("Draft");
+    const validationError = validateBeforeSubmit(payload, true);
+    if (validationError) {
+      toast.error(validationError);
+      return;
+    }
+
     setSubmitting(true);
     try {
       const res = jobId
-        ? await updateJob(jobId, buildPayload("Draft"))
-        : await createJob(buildPayload("Draft"));
+        ? await updateJob(jobId, payload)
+        : await createJob(payload);
 
       if (!res.success) {
         toast.error(res.error || "Gagal menyimpan draft");

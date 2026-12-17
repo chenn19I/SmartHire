@@ -818,10 +818,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
             }
           : null,
       }));
-      if (profileData?.cv) {
-        setCvFeedbackCache(null);
-      }
-
       return { success: true };
     } catch (error: any) {
       return {
@@ -867,10 +863,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
           : null,
       }));
 
-      if (profileData?.cv) {
-        setCvFeedbackCache(null);
-      }
-
       return { success: true };
     } catch (error: any) {
       console.error(
@@ -901,9 +893,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             }
           : null,
       }));
-      if (profileData?.cv) {
-        setCvFeedbackCache(null);
-      }
+      setCvFeedbackCache(null);
 
       return { success: true };
     } catch (error: any) {
@@ -932,9 +922,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             }
           : null,
       }));
-      if (profileData?.cv) {
-        setCvFeedbackCache(null);
-      }
+      setCvFeedbackCache(null);
 
       return { success: true };
     } catch (error: any) {
@@ -959,9 +947,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             }
           : null,
       }));
-      if (profileData?.cv) {
-        setCvFeedbackCache(null);
-      }
+      setCvFeedbackCache(null);
 
       return { success: true };
     } catch (error: any) {
@@ -985,9 +971,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             }
           : null,
       }));
-      if (profileData?.cv) {
-        setCvFeedbackCache(null);
-      }
+      setCvFeedbackCache(null);
 
       return { success: true };
     } catch (error: any) {
@@ -1016,9 +1000,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             }
           : null,
       }));
-      if (profileData?.cv) {
-        setCvFeedbackCache(null);
-      }
+      setCvFeedbackCache(null);
 
       return { success: true };
     } catch (error: any) {
@@ -1043,9 +1025,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             }
           : null,
       }));
-      if (profileData?.cv) {
-        setCvFeedbackCache(null);
-      }
+      setCvFeedbackCache(null);
 
       return { success: true };
     } catch (error: any) {
@@ -1083,10 +1063,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
         jobs: [mapped, ...prev.jobs],
       }));
 
-      if (profileData?.cv) {
-        setCvFeedbackCache(null);
-      }
-
       return { success: true };
     } catch (error: any) {
       console.error("createJob error:", error.response?.data ?? error.message);
@@ -1120,10 +1096,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
         jobs: prev.jobs.map((j) => (j.id === String(id) ? mapped : j)),
       }));
 
-      if (profileData?.cv) {
-        setCvFeedbackCache(null);
-      }
-
       return { success: true };
     } catch (error: any) {
       console.error("updateJob error:", error.response?.data ?? error.message);
@@ -1145,9 +1117,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ...prev,
         jobs: prev.jobs.map((j) => (j.id === String(id) ? mapped : j)),
       }));
-      if (profileData?.cv) {
-        setCvFeedbackCache(null);
-      }
 
       return { success: true };
     } catch (error: any) {
@@ -1204,9 +1173,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ...prev,
         applications: prev.applications.filter((a) => a.id !== String(appId)),
       }));
-      if (profileData?.cv) {
-        setCvFeedbackCache(null);
-      }
 
       return { success: true };
     } catch (error: any) {
