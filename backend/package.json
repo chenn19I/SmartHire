@@ -1,0 +1,19 @@
+{
+  "name": "smarthire-backend",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1",
+    "laravel-vite-plugin": "^3.1",
+    "@tailwindcss/vite": "^4.1.12",
+    "tailwindcss": "^4.1.12",
+    "vite": "^6.3.5"
+  }
+}
