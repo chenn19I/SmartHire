@@ -4,7 +4,11 @@
  * Executed by `composer run vercel` during Vercel builds.
  * Runs database migrations and idempotent seeding when a database is configured.
  */
-$hasDb = getenv('DATABASE_URL') || getenv('DB_URL') || getenv('POSTGRES_URL') || getenv('DB_HOST');
+if (!getenv('DB_URL') && getenv('DATABASE_URL_UNPOOLED')) {
+    putenv('DB_URL=' . getenv('DATABASE_URL_UNPOOLED'));
+}
+
+$hasDb = getenv('DB_URL') || getenv('DATABASE_URL') || getenv('POSTGRES_URL') || getenv('DB_HOST');
 
 if (!$hasDb) {
     fwrite(STDOUT, "[vercel-build] No database environment variable found; skipping migrate/seed.\n");
