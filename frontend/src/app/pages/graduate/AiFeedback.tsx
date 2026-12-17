@@ -7,10 +7,12 @@ import ReactMarkdown from "react-markdown";
 import { Link } from "react-router";
 
 export function AiFeedback() {
-  const { state, fetchCvFeedback } = useApp();
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const { state, fetchCvFeedback, cachedCvFeedback } = useApp();
+  const [feedback, setFeedback] = useState<string | null>(cachedCvFeedback);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const displayedFeedback = feedback || cachedCvFeedback;
 
   const hasCv = !!state.currentUser?.cvFileName;
 
@@ -78,11 +80,11 @@ export function AiFeedback() {
                   ) : (
                     <>
                       <Sparkles className="w-4 h-4 mr-2" />
-                      {feedback ? "Show Feedback" : "Generate Feedback"}
+                      {displayedFeedback ? "Show Feedback" : "Generate Feedback"}
                     </>
                   )}
                 </Button>
-                {feedback && (
+                {displayedFeedback && (
                   <Button
                     variant="outline"
                     onClick={() => handleGetFeedback(true)}
@@ -108,7 +110,7 @@ export function AiFeedback() {
         </CardContent>
       </Card>
 
-      {feedback && (
+      {displayedFeedback && (
         <Card>
           <CardHeader>
             <CardTitle className="text-blue-600 dark:text-blue-400">
@@ -116,7 +118,7 @@ export function AiFeedback() {
             </CardTitle>
           </CardHeader>
           <CardContent className="prose dark:prose-invert max-w-none prose-blue">
-            <ReactMarkdown>{feedback}</ReactMarkdown>
+            <ReactMarkdown>{displayedFeedback}</ReactMarkdown>
           </CardContent>
         </Card>
       )}

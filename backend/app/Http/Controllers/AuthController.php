@@ -41,7 +41,7 @@ class AuthController extends Controller
             ], 422);
         }
 
-        $user = DB::transaction(function () use ($request) {
+        [$user, $workerProfile, $companyProfile] = DB::transaction(function () use ($request) {
             $user = User::create([
                 'username' => $request->username,
                 'email' => $request->email,
@@ -49,8 +49,11 @@ class AuthController extends Controller
                 'role' => $request->role,
             ]);
 
+            $companyProfile = null;
+            $workerProfile = null;
+
             if ($user->role === 'Company') {
-                CompanyProfiles::create([
+                $companyProfile = CompanyProfiles::create([
                     'user_id' => $user->id,
                     'pic_name' => $request->input('pic_name') ?: $request->username,
                     'username' => $request->username,
@@ -63,7 +66,7 @@ class AuthController extends Controller
             }
 
             if ($user->role === 'Worker') {
-                WorkerProfiles::create([
+                $workerProfile = WorkerProfiles::create([
                     'user_id' => $user->id,
                     'full_name' => $request->input('full_name') ?: $request->username,
                     'username' => $request->username,
@@ -79,14 +82,21 @@ class AuthController extends Controller
                     'linkedin_profile' => null,
                     'portofolio_url' => null,
                 ]);
+                $workerProfile->setRelation('workerSkills', collect());
+                $workerProfile->setRelation('workerExperiences', collect());
+                $workerProfile->setRelation('workerEducations', collect());
             }
 
-            return $user;
+            return [$user, $workerProfile, $companyProfile];
         });
 
         event(new Registered($user));
 
-        $user->load($user->role === 'Company' ? 'companyProfile' : 'workerProfile');
+        if ($user->role === 'Company') {
+            $user->setRelation('companyProfile', $companyProfile);
+        } else {
+            $user->setRelation('workerProfile', $workerProfile);
+        }
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
@@ -95,6 +105,15 @@ class AuthController extends Controller
             'data' => $user,
             'user' => $user,
             'token' => $token,
+            'bootstrap' => [
+                'user' => $user,
+                'worker_profile' => $workerProfile,
+                'company_profile' => $companyProfile,
+                'jobs' => $this->fetchVisibleJobs($user, $companyProfile),
+                'applications' => [],
+                'notifications' => [],
+                'unread_count' => 0,
+            ],
         ], 201);
     }
 
@@ -127,6 +146,7 @@ class AuthController extends Controller
             'token' => $token,
             'expires_in' => config('sanctum.expiration') ? config('sanctum.expiration') * 60 : null,
             'user' => $user,
+            'bootstrap' => $this->buildBootstrapPayload($user),
         ]);
     }
 
@@ -181,8 +201,14 @@ class AuthController extends Controller
      */
     public function bootstrap(Request $request)
     {
-        $user = $request->user();
+        return response()->json([
+            'status' => true,
+            ...$this->buildBootstrapPayload($request->user()),
+        ]);
+    }
 
+    protected function buildBootstrapPayload(User $user): array
+    {
         $companyProfile = $user->role === 'Company'
             ? CompanyProfiles::where('user_id', $user->id)->first()
             : null;
@@ -193,16 +219,7 @@ class AuthController extends Controller
                 ->first()
             : null;
 
-        $jobsQuery = Jobs::with(['companyProfile', 'companyProfile.user', 'skills', 'requirements'])->latest();
-        if ($user->role === 'Company' && $companyProfile) {
-            $jobsQuery->where(function ($q) use ($companyProfile) {
-                $q->where('status', 'Published')
-                    ->orWhere('company_profiles_id', $companyProfile->id);
-            });
-        } else {
-            $jobsQuery->where('status', 'Published');
-        }
-        $jobs = $jobsQuery->get();
+        $jobs = $this->fetchVisibleJobs($user, $companyProfile);
 
         $applications = [];
         if ($user->role === 'Company' && $companyProfile) {
@@ -217,23 +234,40 @@ class AuthController extends Controller
                 ->latest()
                 ->get();
         } elseif ($user->role === 'Worker' && $workerProfile) {
-            $applications = Applications::with(['job.companyProfile', 'workerProfile'])
+            $applications = Applications::with(['job.companyProfile'])
                 ->where('worker_profile_id', $workerProfile->id)
                 ->latest('applied_at')
                 ->get();
         }
 
         $notifications = $user->notifications()->latest()->take(20)->get();
+        $unreadCount = $notifications->count() < 20
+            ? $notifications->whereNull('read_at')->count()
+            : $user->unreadNotifications()->count();
 
-        return response()->json([
-            'status' => true,
+        return [
             'user' => $user,
             'worker_profile' => $workerProfile,
             'company_profile' => $companyProfile,
             'jobs' => $jobs,
             'applications' => $applications,
             'notifications' => $notifications,
-            'unread_count' => $user->unreadNotifications()->count(),
-        ]);
+            'unread_count' => $unreadCount,
+        ];
+    }
+
+    protected function fetchVisibleJobs(User $user, ?CompanyProfiles $companyProfile = null)
+    {
+        $jobsQuery = Jobs::with(['companyProfile', 'skills', 'requirements'])->latest();
+        if ($user->role === 'Company' && $companyProfile) {
+            $jobsQuery->where(function ($q) use ($companyProfile) {
+                $q->where('status', 'Published')
+                    ->orWhere('company_profiles_id', $companyProfile->id);
+            });
+        } else {
+            $jobsQuery->where('status', 'Published');
+        }
+
+        return $jobsQuery->get();
     }
 }

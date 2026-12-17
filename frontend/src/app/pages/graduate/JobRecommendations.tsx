@@ -110,33 +110,41 @@ export function JobRecommendations() {
     return Math.min(99, pct);
   };
 
-  const publishedJobs = (state.jobs || []).filter(
-    (job) =>
-      job.status !== "Draft" &&
-      job.status !== "Closed" &&
-      !(job.title || "").startsWith("[DRAFT]"),
+  const publishedJobs = useMemo(
+    () =>
+      (state.jobs || []).filter(
+        (job) =>
+          job.status !== "Draft" &&
+          job.status !== "Closed" &&
+          !(job.title || "").startsWith("[DRAFT]"),
+      ),
+    [state.jobs],
   );
 
-  const filteredJobs = publishedJobs
-    .filter((job) => {
-      const q = searchTerm.toLowerCase();
-      const matchesSearch =
-        !q ||
-        (job.title || "").toLowerCase().includes(q) ||
-        (job.company || "").toLowerCase().includes(q) ||
-        (job.category || "").toLowerCase().includes(q) ||
-        (job.skills || []).some((s) => s.toLowerCase().includes(q));
-      const matchesType = filterType === "all" || job.type === filterType;
-      const matchesCategory = !onlyAiMatch || !aiRec || job.category === aiRec;
-      const matchesSaved = !onlySaved || savedJobs.includes(job.id);
+  const filteredJobs = useMemo(
+    () =>
+      publishedJobs
+        .filter((job) => {
+          const q = searchTerm.toLowerCase();
+          const matchesSearch =
+            !q ||
+            (job.title || "").toLowerCase().includes(q) ||
+            (job.company || "").toLowerCase().includes(q) ||
+            (job.category || "").toLowerCase().includes(q) ||
+            (job.skills || []).some((s) => s.toLowerCase().includes(q));
+          const matchesType = filterType === "all" || job.type === filterType;
+          const matchesCategory = !onlyAiMatch || !aiRec || job.category === aiRec;
+          const matchesSaved = !onlySaved || savedJobs.includes(job.id);
 
-      return matchesSearch && matchesType && matchesCategory && matchesSaved;
-    })
-    .sort((a, b) => {
-      const scoreA = computeJobMatchPct(a.skills, a.category);
-      const scoreB = computeJobMatchPct(b.skills, b.category);
-      return scoreB - scoreA;
-    });
+          return matchesSearch && matchesType && matchesCategory && matchesSaved;
+        })
+        .sort((a, b) => {
+          const scoreA = computeJobMatchPct(a.skills, a.category);
+          const scoreB = computeJobMatchPct(b.skills, b.category);
+          return scoreB - scoreA;
+        }),
+    [publishedJobs, searchTerm, filterType, onlyAiMatch, onlySaved, savedJobs, aiRec, userSkillSet],
+  );
 
   useEffect(() => {
     if (filteredJobs.length > 0 && (!selectedJob || !filteredJobs.some((j) => j.id === selectedJob.id))) {

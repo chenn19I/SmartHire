@@ -20,7 +20,6 @@ class JobsController extends Controller
             $user = Auth::user();
             $query = Jobs::with([
                 'companyProfile',
-                'companyProfile.user',
                 'skills',
                 'requirements',
             ])->latest();
@@ -59,7 +58,7 @@ class JobsController extends Controller
         }
 
         try {
-            $jobs = Jobs::with(['companyProfile.user', 'skills', 'requirements'])
+            $jobs = Jobs::with(['companyProfile', 'skills', 'requirements'])
                 ->where('company_profiles_id', $company->id)
                 ->latest()
                 ->get();
@@ -146,7 +145,7 @@ class JobsController extends Controller
             return response()->json([
                 'status' => true,
                 'message' => 'Data Job Berhasil Ditambahkan !',
-                'data' => $job->load(['companyProfile.user', 'skills', 'requirements']),
+                'data' => $job->load(['companyProfile', 'skills', 'requirements']),
             ], 201);
         } catch (\Exception $e) {
             return response()->json([
@@ -162,7 +161,7 @@ class JobsController extends Controller
     public function show($id)
     {
         try {
-            $job = Jobs::with(['companyProfile.user', 'skills', 'requirements'])->findOrFail($id);
+            $job = Jobs::with(['companyProfile', 'skills', 'requirements'])->findOrFail($id);
 
             return response()->json([
                 'status' => true,
@@ -256,7 +255,7 @@ class JobsController extends Controller
             return response()->json([
                 'status' => true,
                 'message' => 'Data Job Berhasil Diperbarui!',
-                'data' => $updatedJob->load(['companyProfile.user', 'skills', 'requirements']),
+                'data' => $updatedJob->load(['companyProfile', 'skills', 'requirements']),
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
@@ -292,7 +291,7 @@ class JobsController extends Controller
         return response()->json([
             'status' => true,
             'message' => 'Status lowongan berhasil diubah menjadi ' . $request->status,
-            'data' => $job->load(['companyProfile.user', 'skills', 'requirements']),
+            'data' => $job->load(['companyProfile', 'skills', 'requirements']),
         ]);
     }
 

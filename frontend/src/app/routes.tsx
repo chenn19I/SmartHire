@@ -1,26 +1,51 @@
 // React Router configuration
 
+import { lazy, Suspense, type ComponentType, type ReactNode } from "react";
 import { createBrowserRouter, Navigate } from "react-router";
 import { MainLayout } from "./layouts/MainLayout";
 import { LandingPage } from "./pages/LandingPage";
-import { GraduateDashboard } from "./pages/graduate/GraduateDashboard";
-import { JobRecommendations } from "./pages/graduate/JobRecommendations";
-import { AiFeedback } from "./pages/graduate/AiFeedback";
-import { MyApplications } from "./pages/graduate/MyApplications";
-import { CareerInsights } from "./pages/graduate/CareerInsights";
-import { CompanyDashboard } from "./pages/company/CompanyDashboard";
-import { PostJob } from "./pages/company/PostJob";
-import { CandidateMatching } from "./pages/company/CandidateMatching";
-import { CompanyAnalytics } from "./pages/company/CompanyAnalytics";
-import { Settings } from "./pages/graduate/Settings";
-import SignUpPage from "./pages/SignUpPage";
-import SignInPage from "./pages/SignInPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
-import { DraftJobs } from "./pages/company/DraftJobs";
-import { CompanyJobs } from "./pages/company/CompanyJobs";
-import { ApplicantsPage } from "./pages/company/ApplicantsPage";
-import { ScreeningPage } from "./pages/company/ScreeningPage";
-import { HiredPage } from "./pages/company/HiredPage";
+
+function lazyNamed<T extends Record<string, any>>(
+  loader: () => Promise<T>,
+  name: keyof T,
+) {
+  return lazy(() =>
+    loader().then((mod) => ({ default: mod[name] as ComponentType<any> })),
+  );
+}
+
+function RouteFallback() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950">
+      <div className="animate-spin rounded-full h-10 w-10 border-2 border-sky-500 border-t-transparent" />
+    </div>
+  );
+}
+
+function withSuspense(node: ReactNode) {
+  return <Suspense fallback={<RouteFallback />}>{node}</Suspense>;
+}
+
+const SignUpPage = lazy(() => import("./pages/SignUpPage"));
+const SignInPage = lazy(() => import("./pages/SignInPage"));
+
+const GraduateDashboard = lazyNamed(() => import("./pages/graduate/GraduateDashboard"), "GraduateDashboard");
+const JobRecommendations = lazyNamed(() => import("./pages/graduate/JobRecommendations"), "JobRecommendations");
+const AiFeedback = lazyNamed(() => import("./pages/graduate/AiFeedback"), "AiFeedback");
+const MyApplications = lazyNamed(() => import("./pages/graduate/MyApplications"), "MyApplications");
+const CareerInsights = lazyNamed(() => import("./pages/graduate/CareerInsights"), "CareerInsights");
+const Settings = lazyNamed(() => import("./pages/graduate/Settings"), "Settings");
+
+const CompanyDashboard = lazyNamed(() => import("./pages/company/CompanyDashboard"), "CompanyDashboard");
+const PostJob = lazyNamed(() => import("./pages/company/PostJob"), "PostJob");
+const CandidateMatching = lazyNamed(() => import("./pages/company/CandidateMatching"), "CandidateMatching");
+const CompanyAnalytics = lazyNamed(() => import("./pages/company/CompanyAnalytics"), "CompanyAnalytics");
+const DraftJobs = lazyNamed(() => import("./pages/company/DraftJobs"), "DraftJobs");
+const CompanyJobs = lazyNamed(() => import("./pages/company/CompanyJobs"), "CompanyJobs");
+const ApplicantsPage = lazyNamed(() => import("./pages/company/ApplicantsPage"), "ApplicantsPage");
+const ScreeningPage = lazyNamed(() => import("./pages/company/ScreeningPage"), "ScreeningPage");
+const HiredPage = lazyNamed(() => import("./pages/company/HiredPage"), "HiredPage");
 
 export const router = createBrowserRouter([
   {
@@ -29,11 +54,11 @@ export const router = createBrowserRouter([
   },
   {
     path: "/signup",
-    element: <SignUpPage />,
+    element: withSuspense(<SignUpPage />),
   },
   {
     path: "/signin",
-    element: <SignInPage />,
+    element: withSuspense(<SignInPage />),
   },
   {
     path: "/jobs",

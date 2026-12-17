@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\StoredFile;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -12,6 +11,7 @@ use Illuminate\Support\Facades\Storage;
 class AiService
 {
     protected string $baseUrl;
+    protected static ?array $cachedTaxonomy = null;
 
     /**
      * Static fallback taxonomy if model_config.json is unavailable.
@@ -379,28 +379,30 @@ class AiService
     }
 
     /**
-     * Load skill taxonomy from fast_api_fix/model_config.json (cached).
+     * Load skill taxonomy from model_config.json (cached per PHP process).
      */
     protected function loadTaxonomy(): array
     {
-        return Cache::remember('smarthire_skill_taxonomy', 3600, function () {
-            $paths = [
-                resource_path('model_config.json'),
-                base_path('../fast_api_fix/model_config.json'),
-                base_path('../make_model/model_config.json'),
-            ];
+        if (self::$cachedTaxonomy !== null) {
+            return self::$cachedTaxonomy;
+        }
 
-            foreach ($paths as $path) {
-                if (is_file($path)) {
-                    $decoded = json_decode((string) file_get_contents($path), true);
-                    if (!empty($decoded['skill_taxonomy']) && is_array($decoded['skill_taxonomy'])) {
-                        return $decoded['skill_taxonomy'];
-                    }
+        $paths = [
+            resource_path('model_config.json'),
+            base_path('../fast_api_fix/model_config.json'),
+            base_path('../make_model/model_config.json'),
+        ];
+
+        foreach ($paths as $path) {
+            if (is_file($path)) {
+                $decoded = json_decode((string) file_get_contents($path), true);
+                if (!empty($decoded['skill_taxonomy']) && is_array($decoded['skill_taxonomy'])) {
+                    return self::$cachedTaxonomy = $decoded['skill_taxonomy'];
                 }
             }
+        }
 
-            return self::FALLBACK_TAXONOMY;
-        });
+        return self::$cachedTaxonomy = self::FALLBACK_TAXONOMY;
     }
 
     /**

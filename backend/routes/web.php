@@ -27,6 +27,6 @@ Route::get('/storage/{path}', function (string $path) {
 
     return response($stored['content'], 200, [
         'Content-Type' => $stored['mime_type'],
-        'Cache-Control' => 'public, max-age=86400',
+        'Cache-Control' => 'public, max-age=86400, s-maxage=86400',
     ]);
 })->where('path', '.*');

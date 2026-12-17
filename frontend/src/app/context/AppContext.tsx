@@ -6,6 +6,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   ReactNode,
 } from "react";
@@ -200,9 +201,10 @@ interface AppContextType {
   deleteJob: (id: string) => Promise<void>;
   applyForJob: (jobId: string) => Promise<any>;
   withdrawApplication: (appId: string) => Promise<{ success: boolean; error?: string }>;
-  fetchCompanyApplications: () => Promise<Application[]>;
-  fetchWorkerApplications: () => Promise<Application[]>;
+  fetchCompanyApplications: (force?: boolean) => Promise<Application[]>;
+  fetchWorkerApplications: (force?: boolean) => Promise<Application[]>;
   fetchCvFeedback: (refresh?: boolean) => Promise<string | null>;
+  cachedCvFeedback: string | null;
   updateApplicationStatus: (
     appId: string,
     status: string,
@@ -475,30 +477,39 @@ export function AppProvider({ children }: { children: ReactNode }) {
   });
   const [showChatbot, setShowChatbot] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [cvFeedbackCache, setCvFeedbackCache] = useState<{
+    cvKey: string;
+    content: string;
+  } | null>(null);
+  const lastApplicationsFetchRef = useRef<number>(0);
+
+  const applyBootstrapPayload = (data: any): User => {
+    const mappedUser = mapUserWithProfiles(
+      data.user,
+      data.worker_profile,
+      data.company_profile,
+    );
+    const mappedJobs = (data.jobs || []).map(mapJob);
+    const mappedApps = (data.applications || []).map(mapApplication);
+    const notifications = data.notifications || [];
+
+    lastApplicationsFetchRef.current = Date.now();
+    setUserRole(mappedUser.role);
+    setState((prev) => ({
+      ...prev,
+      currentUser: mappedUser,
+      jobs: mappedJobs,
+      applications: mappedApps,
+      notifications,
+    }));
+
+    return mappedUser;
+  };
 
   const loadBootstrap = async (): Promise<User | null> => {
     try {
       const response = await api.get("/bootstrap");
-      const data = response.data;
-      const mappedUser = mapUserWithProfiles(
-        data.user,
-        data.worker_profile,
-        data.company_profile,
-      );
-      const mappedJobs = (data.jobs || []).map(mapJob);
-      const mappedApps = (data.applications || []).map(mapApplication);
-      const notifications = data.notifications || [];
-
-      setUserRole(mappedUser.role);
-      setState((prev) => ({
-        ...prev,
-        currentUser: mappedUser,
-        jobs: mappedJobs,
-        applications: mappedApps,
-        notifications,
-      }));
-
-      return mappedUser;
+      return applyBootstrapPayload(response.data);
     } catch (error) {
       console.error("Bootstrap error:", error);
       return null;
@@ -516,20 +527,37 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   const fetchCvFeedback = async (refresh = false): Promise<string | null> => {
+    const cvKey = state.currentUser?.cvFileName || "";
+    if (!refresh && cvKey && cvFeedbackCache?.cvKey === cvKey) {
+      return cvFeedbackCache.content;
+    }
+
     const response = await api.get("/worker-profile/cv-feedback", {
       params: refresh ? { refresh: 1 } : undefined,
     });
     if (response.data.status) {
+      if (cvKey) {
+        setCvFeedbackCache({ cvKey, content: response.data.data });
+      }
       return response.data.data;
     }
     throw new Error(response.data.message || "Failed to get CV feedback");
   };
 
-  const fetchWorkerApplications = async (): Promise<Application[]> => {
+  const fetchWorkerApplications = async (force = false): Promise<Application[]> => {
+    const isFresh =
+      !force &&
+      lastApplicationsFetchRef.current > 0 &&
+      Date.now() - lastApplicationsFetchRef.current < 30000;
+    if (isFresh) {
+      return state.applications;
+    }
+
     try {
       const response = await api.get("/worker/applications");
       const rawApps: any[] = response.data.applications || response.data.data || [];
       const mappedApplications = rawApps.map(mapApplication);
+      lastApplicationsFetchRef.current = Date.now();
       setState((prev) => ({ ...prev, applications: mappedApplications }));
       return mappedApplications;
     } catch (error: any) {
@@ -537,15 +565,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
         "fetchWorkerApplications error:",
         error.response?.data ?? error.message,
       );
-      return [];
+      return state.applications;
     }
   };
 
-  const fetchCompanyApplications = async (): Promise<Application[]> => {
+  const fetchCompanyApplications = async (force = false): Promise<Application[]> => {
+    const isFresh =
+      !force &&
+      lastApplicationsFetchRef.current > 0 &&
+      Date.now() - lastApplicationsFetchRef.current < 30000;
+    if (isFresh) {
+      return state.applications;
+    }
+
     try {
       const response = await api.get("/company/applications");
       const rawApps: any[] = response.data.applications || response.data.data || [];
       const mappedApplications = rawApps.map(mapApplication);
+      lastApplicationsFetchRef.current = Date.now();
       setState((prev) => ({ ...prev, applications: mappedApplications }));
       return mappedApplications;
     } catch (error: any) {
@@ -553,7 +590,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         "fetchCompanyApplications error:",
         error.response?.data ?? error.message,
       );
-      return [];
+      return state.applications;
     }
   };
 
@@ -593,8 +630,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
       if (token) {
         localStorage.setItem("token", token);
-        const mapped = await loadBootstrap();
-        if (!mapped && user) {
+        if (response.data.bootstrap) {
+          applyBootstrapPayload(response.data.bootstrap);
+        } else if (user) {
           const fallbackUser = mapUserWithProfiles(
             user,
             user.worker_profile,
@@ -602,6 +640,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
           );
           setUserRole(fallbackUser.role);
           setState((prev) => ({ ...prev, currentUser: fallbackUser }));
+          void loadBootstrap();
+        } else {
+          await loadBootstrap();
         }
       }
 
@@ -623,7 +664,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const { user, token } = response.data;
 
       localStorage.setItem("token", token);
-      const mapped = await loadBootstrap();
+      const mapped = response.data.bootstrap
+        ? applyBootstrapPayload(response.data.bootstrap)
+        : await loadBootstrap();
 
       return { success: true, role: mapped?.role || user.role };
     } catch (error: any) {
@@ -638,6 +681,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     api.post("/logout").catch(() => {});
     localStorage.removeItem("token");
     localStorage.removeItem("editingDraft");
+    lastApplicationsFetchRef.current = 0;
+    setCvFeedbackCache(null);
     setUserRole(null);
     setState((prev) => ({
       ...prev,
@@ -734,6 +779,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           : null,
       }));
 
+      if (profileData?.cv) {
+        setCvFeedbackCache(null);
+      }
+
       return { success: true };
     } catch (error: any) {
       console.error(
@@ -751,6 +800,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try {
       const response = await api.delete("/worker/cv");
       const profile = response.data.data;
+      setCvFeedbackCache(null);
       setState((prev) => ({
         ...prev,
         currentUser: prev.currentUser
@@ -768,6 +818,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
             }
           : null,
       }));
+      if (profileData?.cv) {
+        setCvFeedbackCache(null);
+      }
+
       return { success: true };
     } catch (error: any) {
       return {
@@ -813,6 +867,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           : null,
       }));
 
+      if (profileData?.cv) {
+        setCvFeedbackCache(null);
+      }
+
       return { success: true };
     } catch (error: any) {
       console.error(
@@ -843,6 +901,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
             }
           : null,
       }));
+      if (profileData?.cv) {
+        setCvFeedbackCache(null);
+      }
+
       return { success: true };
     } catch (error: any) {
       return {
@@ -870,6 +932,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
             }
           : null,
       }));
+      if (profileData?.cv) {
+        setCvFeedbackCache(null);
+      }
+
       return { success: true };
     } catch (error: any) {
       return {
@@ -893,6 +959,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
             }
           : null,
       }));
+      if (profileData?.cv) {
+        setCvFeedbackCache(null);
+      }
+
       return { success: true };
     } catch (error: any) {
       return {
@@ -915,6 +985,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
             }
           : null,
       }));
+      if (profileData?.cv) {
+        setCvFeedbackCache(null);
+      }
+
       return { success: true };
     } catch (error: any) {
       return {
@@ -942,6 +1016,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
             }
           : null,
       }));
+      if (profileData?.cv) {
+        setCvFeedbackCache(null);
+      }
+
       return { success: true };
     } catch (error: any) {
       return {
@@ -965,6 +1043,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
             }
           : null,
       }));
+      if (profileData?.cv) {
+        setCvFeedbackCache(null);
+      }
+
       return { success: true };
     } catch (error: any) {
       return {
@@ -1001,6 +1083,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         jobs: [mapped, ...prev.jobs],
       }));
 
+      if (profileData?.cv) {
+        setCvFeedbackCache(null);
+      }
+
       return { success: true };
     } catch (error: any) {
       console.error("createJob error:", error.response?.data ?? error.message);
@@ -1034,6 +1120,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         jobs: prev.jobs.map((j) => (j.id === String(id) ? mapped : j)),
       }));
 
+      if (profileData?.cv) {
+        setCvFeedbackCache(null);
+      }
+
       return { success: true };
     } catch (error: any) {
       console.error("updateJob error:", error.response?.data ?? error.message);
@@ -1055,6 +1145,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ...prev,
         jobs: prev.jobs.map((j) => (j.id === String(id) ? mapped : j)),
       }));
+      if (profileData?.cv) {
+        setCvFeedbackCache(null);
+      }
+
       return { success: true };
     } catch (error: any) {
       return {
@@ -1110,6 +1204,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ...prev,
         applications: prev.applications.filter((a) => a.id !== String(appId)),
       }));
+      if (profileData?.cv) {
+        setCvFeedbackCache(null);
+      }
+
       return { success: true };
     } catch (error: any) {
       return {
@@ -1312,6 +1410,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         fetchCompanyApplications,
         fetchWorkerApplications,
         fetchCvFeedback,
+        cachedCvFeedback:
+          cvFeedbackCache &&
+          cvFeedbackCache.cvKey === (state.currentUser?.cvFileName || "")
+            ? cvFeedbackCache.content
+            : null,
         updateApplicationStatus,
         updateApplicationStatusBulk,
         createChatRoom,

@@ -384,7 +384,7 @@ class ApplicationsController extends Controller
         }
 
         try {
-            $applications = Applications::with(['job.companyProfile', 'workerProfile'])
+            $applications = Applications::with(['job.companyProfile'])
                 ->where('worker_profile_id', $workerProfile->id)
                 ->latest('applied_at')
                 ->get();

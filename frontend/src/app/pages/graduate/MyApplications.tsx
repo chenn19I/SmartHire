@@ -268,14 +268,18 @@ export function MyApplications() {
   const [withdrawTargetId, setWithdrawTargetId] = useState<string | null>(null);
   const [withdrawing, setWithdrawing] = useState(false);
 
-  // Silent background refresh if data already loaded, only show spinner if empty
+  // Silent background refresh only if stale, avoiding blocking route transitions
   useEffect(() => {
+    let active = true;
     const refresh = async () => {
-      setRefreshing(true);
-      await fetchWorkerApplications();
-      setRefreshing(false);
+      if (applications.length === 0) setRefreshing(true);
+      await fetchWorkerApplications(false);
+      if (active) setRefreshing(false);
     };
     refresh();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const applications = state.applications;
@@ -328,7 +332,7 @@ export function MyApplications() {
         <button
           onClick={async () => {
             setRefreshing(true);
-            await fetchWorkerApplications();
+            await fetchWorkerApplications(true);
             setRefreshing(false);
           }}
           disabled={refreshing}
