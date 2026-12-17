@@ -90,8 +90,8 @@ export function ChatBot() {
 
   return (
     <div className="fixed bottom-6 right-6 z-50">
-      <div className="w-96 max-w-[calc(100vw-2rem)] h-[500px] bg-white dark:bg-gray-800 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 flex flex-col">
-        <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-blue-600 to-purple-600 rounded-t-lg">
+      <div className="w-96 max-w-[calc(100vw-2rem)] h-[500px] bg-white dark:bg-slate-800 rounded-lg shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col">
+        <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700 bg-gradient-to-r from-sky-600 to-blue-600 rounded-t-lg">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center">
               <Bot className="w-6 h-6 text-blue-600" />
@@ -121,7 +121,7 @@ export function ChatBot() {
                 className={`max-w-[80%] rounded-lg p-3 ${
                   message.sender === 'user'
                     ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100'
+                    : 'bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-slate-100'
                 }`}
               >
                 <p className="text-sm whitespace-pre-wrap">{message.text}</p>
@@ -130,7 +130,7 @@ export function ChatBot() {
           ))}
           {isSending && (
             <div className="flex justify-start">
-              <div className="rounded-lg p-3 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 flex items-center gap-2 text-sm">
+              <div className="rounded-lg p-3 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center gap-2 text-sm">
                 <Loader2 className="w-4 h-4 animate-spin" />
                 Thinking...
               </div>
@@ -139,7 +139,7 @@ export function ChatBot() {
           <div ref={endRef} />
         </div>
 
-        <div className="p-4 border-t border-gray-200 dark:border-gray-700">
+        <div className="p-4 border-t border-slate-200 dark:border-slate-700">
           <div className="flex gap-2">
             <Input
               value={input}

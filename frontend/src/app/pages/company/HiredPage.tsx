@@ -118,7 +118,7 @@ export function HiredPage() {
                     </div>
                   </div>
 
-                  <Badge className="bg-green-100 text-green-700">Hired</Badge>
+                  <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Hired</Badge>
                 </div>
               </CardHeader>
 
@@ -174,7 +174,7 @@ export function HiredPage() {
 
                 {/* ACTIONS */}
                 <div className="flex flex-col sm:flex-row items-center gap-2 pt-1">
-                  <div className="flex items-center justify-center gap-2 flex-1 py-2 px-3 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-sm font-medium">
+                  <div className="flex items-center justify-center gap-2 flex-1 py-2 px-3 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 text-sm font-medium">
                     <CheckCircle2 className="w-4 h-4" />
                     Successfully Hired
                   </div>

@@ -300,17 +300,17 @@ export function JobRecommendations() {
                           {job.title || "Untitled Job"}
                         </h3>
                         {matchPct > 0 && (
-                          <Badge className="bg-sky-50 text-sky-700 border border-sky-200 text-xs">
+                          <Badge className="bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30 text-xs">
                             {matchPct}% Match
                           </Badge>
                         )}
                         {isAiMatch && (
-                          <Badge className="bg-indigo-50 text-indigo-700 text-xs">
+                          <Badge className="bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30 text-xs">
                             AI Pick
                           </Badge>
                         )}
                         {isApplied && (
-                          <Badge className="bg-emerald-100 text-emerald-700 border border-emerald-300 flex items-center gap-1 px-2 py-0.5">
+                          <Badge className="bg-emerald-100 text-emerald-700 border border-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 flex items-center gap-1 px-2 py-0.5">
                             <CheckCircle2 className="w-3 h-3" />
                             Applied
                           </Badge>
@@ -394,7 +394,7 @@ export function JobRecommendations() {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="border-red-300 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                          className="border-red-300 text-red-600 hover:bg-red-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/15"
                           onClick={(e) => {
                             e.stopPropagation();
                             setCancelTarget({
@@ -453,7 +453,7 @@ export function JobRecommendations() {
                   </div>
 
                   {appliedMap[String(selectedJob.id)] && (
-                    <Badge className="bg-emerald-100 text-emerald-700 border border-emerald-300 flex items-center gap-1 shrink-0">
+                    <Badge className="bg-emerald-100 text-emerald-700 border border-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 flex items-center gap-1 shrink-0">
                       <CheckCircle2 className="w-3 h-3" />
                       Applied
                     </Badge>
@@ -513,7 +513,7 @@ export function JobRecommendations() {
                             variant="secondary"
                             className={
                               has
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
                                 : ""
                             }
                           >
@@ -537,7 +537,7 @@ export function JobRecommendations() {
 
                     <Button
                       variant="outline"
-                      className="w-full border-red-300 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                      className="w-full border-red-300 text-red-600 hover:bg-red-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/15"
                       onClick={() =>
                         setCancelTarget({
                           jobId: String(selectedJob.id),

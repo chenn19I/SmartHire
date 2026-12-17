@@ -96,7 +96,7 @@ export function CandidateProfileModal({
 
               <div className="flex items-center gap-2 shrink-0">
                 {typeof matchScore === "number" && matchScore > 0 && (
-                  <Badge className="bg-emerald-100 text-emerald-700 border border-emerald-200">
+                  <Badge className="bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30">
                     {matchScore}% Match
                   </Badge>
                 )}
@@ -185,7 +185,7 @@ export function CandidateProfileModal({
                   {candidate.experiences.map((exp) => (
                     <div
                       key={exp.id}
-                      className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/50"
+                      className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
@@ -223,7 +223,7 @@ export function CandidateProfileModal({
                   {candidate.educations.map((edu) => (
                     <div
                       key={edu.id}
-                      className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 flex items-center justify-between gap-2"
+                      className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 flex items-center justify-between gap-2"
                     >
                       <div>
                         <p className="font-semibold text-slate-900 dark:text-white text-sm">

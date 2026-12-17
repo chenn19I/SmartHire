@@ -297,7 +297,7 @@ export function GraduateDashboard() {
             <CardTitle className="flex items-center gap-2 flex-wrap">
               Top Job Matches
               {aiRec && (
-                <Badge className="bg-sky-50 text-sky-700 border border-sky-200 px-2 py-0.5 text-xs font-medium normal-case">
+                <Badge className="bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30 px-2 py-0.5 text-xs font-medium normal-case">
                   ✨ AI Pick: {aiRec}
                 </Badge>
               )}
@@ -341,7 +341,7 @@ export function GraduateDashboard() {
                         {job.title || "Untitled Job"}
                       </button>
                       {isAiMatch && (
-                        <Badge className="bg-sky-100 text-sky-700 text-xs">
+                        <Badge className="bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300 text-xs">
                           AI Match
                         </Badge>
                       )}

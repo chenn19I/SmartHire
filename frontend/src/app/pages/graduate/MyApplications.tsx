@@ -60,51 +60,51 @@ const STATUS_CONFIG: Record<
 > = {
   Applied: {
     label: "Applied",
-    color: "text-blue-700",
-    bg: "bg-blue-50 border-blue-200",
-    icon: <Send className="w-4 h-4 text-blue-500" />,
+    color: "text-blue-700 dark:text-blue-300",
+    bg: "bg-blue-50 border-blue-200 dark:bg-blue-500/15 dark:border-blue-500/30",
+    icon: <Send className="w-4 h-4 text-blue-500 dark:text-blue-400" />,
     description: "Your application has been submitted and is awaiting review.",
   },
   Screening: {
     label: "Screening",
-    color: "text-yellow-700",
-    bg: "bg-yellow-50 border-yellow-200",
-    icon: <FileSearch className="w-4 h-4 text-yellow-500" />,
+    color: "text-amber-700 dark:text-amber-300",
+    bg: "bg-amber-50 border-amber-200 dark:bg-amber-500/15 dark:border-amber-500/30",
+    icon: <FileSearch className="w-4 h-4 text-amber-500 dark:text-amber-400" />,
     description: "The company is currently reviewing your profile and CV.",
   },
   Interview: {
     label: "Interview",
-    color: "text-purple-700",
-    bg: "bg-purple-50 border-purple-200",
-    icon: <CalendarDays className="w-4 h-4 text-purple-500" />,
+    color: "text-purple-700 dark:text-purple-300",
+    bg: "bg-purple-50 border-purple-200 dark:bg-purple-500/15 dark:border-purple-500/30",
+    icon: <CalendarDays className="w-4 h-4 text-purple-500 dark:text-purple-400" />,
     description: "Congratulations! You've been invited for an interview.",
   },
   Offered: {
     label: "Offered",
-    color: "text-orange-700",
-    bg: "bg-orange-50 border-orange-200",
-    icon: <Hourglass className="w-4 h-4 text-orange-500" />,
+    color: "text-orange-700 dark:text-orange-300",
+    bg: "bg-orange-50 border-orange-200 dark:bg-orange-500/15 dark:border-orange-500/30",
+    icon: <Hourglass className="w-4 h-4 text-orange-500 dark:text-orange-400" />,
     description: "An offer has been made. Please respond to the company.",
   },
   Hired: {
     label: "Hired",
-    color: "text-green-700",
-    bg: "bg-green-50 border-green-200",
-    icon: <PartyPopper className="w-4 h-4 text-green-500" />,
+    color: "text-green-700 dark:text-emerald-300",
+    bg: "bg-green-50 border-green-200 dark:bg-emerald-500/15 dark:border-emerald-500/30",
+    icon: <PartyPopper className="w-4 h-4 text-green-500 dark:text-emerald-400" />,
     description: "You have been hired! Congratulations on your new job.",
   },
   Rejected: {
     label: "Rejected",
-    color: "text-red-700",
-    bg: "bg-red-50 border-red-200",
+    color: "text-red-700 dark:text-red-300",
+    bg: "bg-red-50 border-red-200 dark:bg-red-500/15 dark:border-red-500/30",
     icon: <XCircle className="w-4 h-4 text-red-400" />,
     description: "Unfortunately your application was not successful this time.",
   },
   Withdrawn: {
     label: "Withdrawn",
-    color: "text-gray-600",
-    bg: "bg-gray-50 border-gray-200",
-    icon: <XCircle className="w-4 h-4 text-gray-400" />,
+    color: "text-gray-600 dark:text-slate-300",
+    bg: "bg-gray-50 border-gray-200 dark:bg-slate-700/50 dark:border-slate-600",
+    icon: <XCircle className="w-4 h-4 text-gray-400 dark:text-slate-400" />,
     description: "You have withdrawn this application.",
   },
 };
@@ -133,14 +133,14 @@ function ApplicationPipeline({ status }: { status: string }) {
                 className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all
                   ${active ? "border-blue-500 bg-blue-500 text-white scale-110" : ""}
                   ${done ? "border-green-500 bg-green-500 text-white" : ""}
-                  ${!done && !active ? "border-gray-300 bg-white text-gray-400" : ""}
+                  ${!done && !active ? "border-gray-300 bg-white text-gray-400 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400" : ""}
                 `}
               >
                 {done ? <CheckCircle2 className="w-3.5 h-3.5" /> : idx + 1}
               </div>
               <span
                 className={`text-[10px] font-medium whitespace-nowrap
-                  ${active ? "text-blue-600" : done ? "text-green-600" : "text-gray-400"}
+                  ${active ? "text-blue-600 dark:text-blue-400" : done ? "text-green-600 dark:text-emerald-400" : "text-gray-400 dark:text-slate-500"}
                 `}
               >
                 {step}
@@ -149,7 +149,7 @@ function ApplicationPipeline({ status }: { status: string }) {
             {idx < PIPELINE.length - 1 && (
               <div
                 className={`h-0.5 flex-1 mx-1 mb-4 rounded
-                  ${idx < currentIndex ? "bg-green-400" : "bg-gray-200"}
+                  ${idx < currentIndex ? "bg-green-400 dark:bg-emerald-500" : "bg-gray-200 dark:bg-slate-700"}
                 `}
               />
             )}
@@ -167,34 +167,34 @@ function ApplicationPipeline({ status }: { status: string }) {
 function HiredDetailCard({ app }: { app: any }) {
   const job = app.job;
   return (
-    <div className="mt-3 p-4 rounded-xl bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200">
+    <div className="mt-3 p-4 rounded-xl bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200 dark:from-emerald-950/60 dark:to-green-950/50 dark:border-emerald-700/60">
       <div className="flex items-center gap-2 mb-3">
-        <PartyPopper className="w-5 h-5 text-green-600" />
-        <span className="font-semibold text-green-700">
+        <PartyPopper className="w-5 h-5 text-green-600 dark:text-emerald-400" />
+        <span className="font-semibold text-green-700 dark:text-emerald-300">
           You're hired! Here's your job info:
         </span>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-        <div className="flex items-center gap-2 text-gray-700">
+        <div className="flex items-center gap-2 text-gray-700 dark:text-slate-200">
           <Briefcase className="w-4 h-4 text-green-500 shrink-0" />
           <span className="font-medium">Position:</span>
           <span>{job?.job_title || "—"}</span>
         </div>
-        <div className="flex items-center gap-2 text-gray-700">
+        <div className="flex items-center gap-2 text-gray-700 dark:text-slate-200">
           <Building2 className="w-4 h-4 text-green-500 shrink-0" />
           <span className="font-medium">Company:</span>
           {/* FIX: pakai job?.company, sudah di-map dari AppContext */}
           <span>{job?.company || "—"}</span>
         </div>
         {job?.location && (
-          <div className="flex items-center gap-2 text-gray-700">
+          <div className="flex items-center gap-2 text-gray-700 dark:text-slate-200">
             <MapPin className="w-4 h-4 text-green-500 shrink-0" />
             <span className="font-medium">Location:</span>
             <span>{job.location}</span>
           </div>
         )}
         {(app.appliedAt || app.applied_at) && (
-          <div className="flex items-center gap-2 text-gray-700">
+          <div className="flex items-center gap-2 text-gray-700 dark:text-slate-200">
             <CalendarDays className="w-4 h-4 text-green-500 shrink-0" />
             <span className="font-medium">Applied:</span>
             <span>
@@ -205,7 +205,7 @@ function HiredDetailCard({ app }: { app: any }) {
           </div>
         )}
         {app.matchScore > 0 && (
-          <div className="flex items-center gap-2 text-gray-700">
+          <div className="flex items-center gap-2 text-gray-700 dark:text-slate-200">
             <UserCheck className="w-4 h-4 text-green-500 shrink-0" />
             <span className="font-medium">Match Score:</span>
             <span className="text-green-600 font-semibold">
@@ -351,13 +351,13 @@ export function MyApplications() {
             value: stats.total,
             color: "text-gray-700 dark:text-gray-200",
           },
-          { label: "In Progress", value: stats.active, color: "text-blue-600" },
-          { label: "Hired", value: stats.hired, color: "text-green-600" },
-          { label: "Rejected", value: stats.rejected, color: "text-red-500" },
+          { label: "In Progress", value: stats.active, color: "text-blue-600 dark:text-sky-400" },
+          { label: "Hired", value: stats.hired, color: "text-green-600 dark:text-emerald-400" },
+          { label: "Rejected", value: stats.rejected, color: "text-red-500 dark:text-red-400" },
         ].map((s) => (
           <Card key={s.label}>
             <CardContent className="pt-4 pb-4 text-center">
-              <p className="text-sm text-gray-500">{s.label}</p>
+              <p className="text-sm text-gray-500 dark:text-slate-400">{s.label}</p>
               <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
             </CardContent>
           </Card>
@@ -384,7 +384,7 @@ export function MyApplications() {
                 ${
                   filterStatus === f.value
                     ? "bg-blue-600 text-white border-blue-600"
-                    : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-blue-400"
+                    : "bg-white dark:bg-slate-800 text-gray-600 dark:text-slate-300 border-gray-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-sky-500"
                 }`}
             >
               {f.label}
@@ -526,7 +526,7 @@ export function MyApplications() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="border-red-200 text-red-600 hover:bg-red-50"
+                        className="border-red-200 text-red-600 hover:bg-red-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/15"
                         onClick={() => setWithdrawTargetId(app.id)}
                       >
                         <XCircle className="w-3.5 h-3.5 mr-1.5" />

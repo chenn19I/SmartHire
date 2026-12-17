@@ -16,15 +16,15 @@ export function NotificationPanel({ onClose }: { onClose?: () => void }) {
       mt-2
       w-96
       rounded-2xl
-      border
+      border border-slate-200 dark:border-slate-700
       bg-white
-      dark:bg-zinc-900
+      dark:bg-slate-800
       shadow-xl
       z-50
       overflow-hidden
       "
     >
-      <div className="flex items-center justify-between px-5 py-4 border-b dark:border-zinc-800">
+      <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-700">
         <div className="flex items-center gap-2">
           <Bell className="w-4 h-4 text-blue-600" />
           <h2 className="text-base font-semibold dark:text-white">Notifications</h2>
@@ -63,9 +63,9 @@ export function NotificationPanel({ onClose }: { onClose?: () => void }) {
               }
             }}
             className={`
-              w-full text-left p-4 border-b dark:border-zinc-800 transition
-              hover:bg-zinc-50 dark:hover:bg-zinc-800
-              ${!notification.read_at ? "bg-blue-50/70 dark:bg-zinc-800/70" : ""}
+              w-full text-left p-4 border-b border-slate-100 dark:border-slate-700/70 transition
+              hover:bg-slate-50 dark:hover:bg-slate-700/50
+              ${!notification.read_at ? "bg-sky-50/70 dark:bg-sky-500/10" : ""}
             `}
           >
             <div className="flex items-start justify-between gap-3">
@@ -73,7 +73,7 @@ export function NotificationPanel({ onClose }: { onClose?: () => void }) {
                 <h4 className="font-semibold text-sm dark:text-white">
                   {notification.data?.title}
                 </h4>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
                   {notification.data?.message}
                 </p>
                 <span className="text-xs text-zinc-400 mt-2 block">

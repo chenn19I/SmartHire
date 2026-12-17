@@ -89,15 +89,15 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
         className={`
           fixed inset-y-0 left-0 z-50
           w-64 h-screen
-          bg-white dark:bg-gray-900
-          border-r border-slate-200 dark:border-gray-800
+          bg-white dark:bg-[#131c2e]
+          border-r border-slate-200 dark:border-slate-800
           flex flex-col
           transform transition-transform duration-300 ease-in-out
           md:translate-x-0 md:static md:z-auto
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
         `}
       >
-        <div className="p-5 border-b border-slate-200 dark:border-gray-800 flex items-center justify-between">
+        <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5" onClick={onClose}>
             <div className="w-9 h-9 bg-sky-600 rounded-xl flex items-center justify-center shadow-sm shadow-sky-600/20">
               <MessageSquare className="w-5 h-5 text-white" />
@@ -115,7 +115,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
 
           <button
             onClick={onClose}
-            className="md:hidden p-2 text-slate-500 hover:text-slate-700 dark:text-gray-400 dark:hover:text-gray-200"
+            className="md:hidden p-2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
           >
             <X className="w-5 h-5" />
           </button>
@@ -138,8 +138,8 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                     transition-colors
                     ${
                       active
-                        ? "bg-sky-50 text-sky-700 border border-sky-100 dark:bg-blue-900/25 dark:text-blue-400 dark:border-blue-800/40"
-                        : "text-slate-700 dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-gray-800"
+                        ? "bg-sky-50 text-sky-700 border border-sky-100 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30"
+                        : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80"
                     }
                   `}
                 >
@@ -151,10 +151,10 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
           </div>
         </nav>
 
-        <div className="p-3 border-t border-slate-200 dark:border-gray-800 space-y-1.5">
+        <div className="p-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
           <button
             onClick={toggleDarkMode}
-            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl w-full text-sm font-medium text-slate-700 dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-gray-800 transition-colors"
+            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl w-full text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"
           >
             {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             <span>{darkMode ? "Light Mode" : "Dark Mode"}</span>
@@ -162,7 +162,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
 
           <button
             onClick={handleLogout}
-            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl w-full text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl w-full text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 transition-colors"
           >
             <LogOut className="w-4 h-4" />
             <span>Logout</span>

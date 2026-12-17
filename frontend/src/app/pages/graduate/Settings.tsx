@@ -360,7 +360,7 @@ export function Settings() {
             <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
               Profile & Settings
             </h1>
-            <Badge className="bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-900/30 dark:text-sky-300">
+            <Badge className="bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30">
               {isRecruiter ? "Company Account" : "Worker Account"}
             </Badge>
           </div>
@@ -378,7 +378,7 @@ export function Settings() {
       </div>
 
       {/* PROFILE COMPLETENESS BAR */}
-      <Card className="border-slate-200 dark:border-gray-800 bg-gradient-to-r from-sky-50/80 to-white dark:from-slate-900 dark:to-slate-900">
+      <Card className="border-slate-200 dark:border-slate-700 bg-gradient-to-r from-sky-50/80 to-white dark:from-slate-800 dark:to-slate-800/90">
         <CardContent className="pt-5 pb-5">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
@@ -394,7 +394,7 @@ export function Settings() {
       </Card>
 
       <Tabs defaultValue="profile" className="space-y-6">
-        <TabsList className="flex flex-wrap h-auto gap-1 p-1 bg-slate-100 dark:bg-gray-800">
+        <TabsList className="flex flex-wrap h-auto gap-1 p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
           <TabsTrigger value="profile">
             {isRecruiter ? "Company Info" : "Profile & CV"}
           </TabsTrigger>

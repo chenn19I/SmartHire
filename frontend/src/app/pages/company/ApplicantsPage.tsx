@@ -56,16 +56,16 @@ import { getStorageUrl } from "../../../lib/api";
 
 function StatusBadge({ status }: { status: string }) {
   const colors: Record<string, string> = {
-    Applied: "bg-blue-100 text-blue-700",
-    Screening: "bg-yellow-100 text-yellow-700",
-    Interview: "bg-purple-100 text-purple-700",
-    Offered: "bg-orange-100 text-orange-700",
-    Hired: "bg-green-100 text-green-700",
-    Rejected: "bg-red-100 text-red-700",
-    Withdrawn: "bg-gray-100 text-gray-700",
+    Applied: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
+    Screening: "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
+    Interview: "bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300",
+    Offered: "bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300",
+    Hired: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
+    Rejected: "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300",
+    Withdrawn: "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300",
   };
   return (
-    <Badge className={colors[status] || "bg-gray-100 text-gray-700"}>
+    <Badge className={colors[status] || "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300"}>
       {status}
     </Badge>
   );
@@ -332,7 +332,7 @@ export function ApplicantsPage() {
                   {/* SCREENING — hanya tampil jika status Applied */}
                   {app.status === "Applied" && (
                     <Button
-                      className="bg-yellow-500 text-white hover:bg-yellow-600"
+                      className="bg-amber-600 text-white hover:bg-amber-700"
                       onClick={async () => {
                         await updateApplicationStatus(app.id, "Screening");
                         toast.success(`${displayName} moved to Screening`);

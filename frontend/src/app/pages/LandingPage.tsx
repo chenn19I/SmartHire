@@ -21,9 +21,9 @@ export function LandingPage() {
     state.currentUser?.role === "Company" ? "/company" : "/graduate";
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-sky-50/70 via-white to-slate-50 text-slate-900 dark:from-[#020617] dark:via-[#020617] dark:to-[#0F172A] dark:text-white transition-colors duration-300">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-sky-50/70 via-white to-slate-50 text-slate-900 dark:from-slate-900 dark:via-[#111c33] dark:to-slate-800 dark:text-white transition-colors duration-300">
       {/* TOP NAVBAR */}
-      <header className="relative z-50 border-b border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-[#020617]/80 backdrop-blur-md">
+      <header className="relative z-50 border-b border-slate-200/70 dark:border-slate-800 bg-white/80 dark:bg-slate-900/90 backdrop-blur-md">
         <div className="container mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
             <div className="w-9 h-9 bg-sky-600 rounded-xl flex items-center justify-center shadow-sm shadow-sky-600/25">
@@ -57,10 +57,10 @@ export function LandingPage() {
                   <button
                     className="
                       px-4 sm:px-5 py-2 rounded-xl
-                      border border-slate-200 dark:border-white/10
-                      bg-white dark:bg-white/5
+                      border border-slate-200 dark:border-slate-700
+                      bg-white dark:bg-slate-800
                       text-slate-700 dark:text-white
-                      hover:bg-slate-100 dark:hover:bg-white/10
+                      hover:bg-slate-100 dark:hover:bg-slate-700
                       transition-all duration-200
                       text-sm font-medium
                     "
@@ -93,10 +93,10 @@ export function LandingPage() {
               className="
                 flex items-center justify-center
                 w-10 h-10 rounded-xl
-                bg-slate-100 dark:bg-white/10
-                border border-slate-200 dark:border-white/10
+                bg-slate-100 dark:bg-slate-800
+                border border-slate-200 dark:border-slate-700
                 text-slate-700 dark:text-white
-                hover:bg-slate-200 dark:hover:bg-white/20
+                hover:bg-slate-200 dark:hover:bg-slate-700
                 transition-all duration-200
               "
             >
@@ -169,8 +169,8 @@ export function LandingPage() {
             <div
               className="
                 rounded-3xl
-                border border-slate-200/90 dark:border-slate-800
-                bg-white/90 dark:bg-[#0F172A]
+                border border-slate-200/90 dark:border-slate-700
+                bg-white/90 dark:bg-slate-800/95
                 shadow-xl shadow-slate-200/60 dark:shadow-none
                 backdrop-blur-md
                 overflow-hidden
@@ -178,7 +178,7 @@ export function LandingPage() {
             >
               <div className="p-6 grid gap-4">
                 {/* CV SCORE */}
-                <Card className="p-5 border-slate-200 bg-slate-50/90 dark:border-slate-700 dark:bg-slate-900">
+                <Card className="p-5 border-slate-200 bg-slate-50/90 dark:border-slate-700 dark:bg-slate-900/70">
                   <div className="flex items-center gap-5">
                     <div className="relative w-20 h-20 shrink-0">
                       <svg
@@ -263,7 +263,7 @@ export function LandingPage() {
                 <div
                   className="
                     flex items-start gap-3
-                    bg-sky-50/70 dark:bg-slate-900
+                    bg-sky-50/70 dark:bg-slate-900/70
                     p-4 rounded-xl
                     border border-sky-100 dark:border-slate-700
                   "
@@ -284,8 +284,8 @@ export function LandingPage() {
                 hidden sm:flex
                 absolute -right-4 -top-4
                 w-16 h-16 rounded-2xl
-                bg-white dark:bg-slate-900
-                border border-sky-200 dark:border-sky-500/20
+                bg-white dark:bg-slate-800
+                border border-sky-200 dark:border-sky-500/30
                 shadow-lg shadow-sky-500/10
                 items-center justify-center
               "

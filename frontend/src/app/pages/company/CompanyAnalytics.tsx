@@ -334,11 +334,20 @@ export function CompanyAnalytics() {
               <LineChart data={applicationTrendData}>
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  className="stroke-gray-200 dark:stroke-gray-700"
+                  className="stroke-slate-200 dark:stroke-slate-700"
                 />
-                <XAxis dataKey="month" className="text-xs" stroke="currentColor" />
-                <YAxis className="text-xs" stroke="currentColor" allowDecimals={false} />
-                <Tooltip />
+                <XAxis dataKey="month" className="text-xs text-slate-500 dark:text-slate-400" stroke="currentColor" />
+                <YAxis className="text-xs text-slate-500 dark:text-slate-400" stroke="currentColor" allowDecimals={false} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "var(--popover)",
+                    borderColor: "var(--border)",
+                    color: "var(--popover-foreground)",
+                    borderRadius: "0.75rem",
+                  }}
+                  itemStyle={{ color: "var(--popover-foreground)" }}
+                  labelStyle={{ color: "var(--popover-foreground)" }}
+                />
                 <Legend />
                 <Line
                   type="monotone"
@@ -387,7 +396,16 @@ export function CompanyAnalytics() {
                       <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
                   </Pie>
-                  <Tooltip />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "var(--popover)",
+                      borderColor: "var(--border)",
+                      color: "var(--popover-foreground)",
+                      borderRadius: "0.75rem",
+                    }}
+                    itemStyle={{ color: "var(--popover-foreground)" }}
+                    labelStyle={{ color: "var(--popover-foreground)" }}
+                  />
                   <Legend />
                 </PieChart>
               </ResponsiveContainer>
@@ -412,17 +430,26 @@ export function CompanyAnalytics() {
                 <BarChart data={jobPerformanceData} layout="vertical">
                   <CartesianGrid
                     strokeDasharray="3 3"
-                    className="stroke-gray-200 dark:stroke-gray-700"
+                    className="stroke-slate-200 dark:stroke-slate-700"
                   />
-                  <XAxis type="number" domain={[0, 100]} className="text-xs" stroke="currentColor" />
+                  <XAxis type="number" domain={[0, 100]} className="text-xs text-slate-500 dark:text-slate-400" stroke="currentColor" />
                   <YAxis
                     type="category"
                     dataKey="job"
-                    className="text-xs"
+                    className="text-xs text-slate-500 dark:text-slate-400"
                     stroke="currentColor"
                     width={150}
                   />
-                  <Tooltip />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "var(--popover)",
+                      borderColor: "var(--border)",
+                      color: "var(--popover-foreground)",
+                      borderRadius: "0.75rem",
+                    }}
+                    itemStyle={{ color: "var(--popover-foreground)" }}
+                    labelStyle={{ color: "var(--popover-foreground)" }}
+                  />
                   <Bar
                     dataKey="avgScore"
                     name="Avg Match %"

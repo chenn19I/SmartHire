@@ -116,7 +116,7 @@ export function ScreeningPage() {
                     </div>
                   </div>
 
-                  <Badge className="bg-yellow-100 text-yellow-700">
+                  <Badge className="bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
                     Screening
                   </Badge>
                 </div>

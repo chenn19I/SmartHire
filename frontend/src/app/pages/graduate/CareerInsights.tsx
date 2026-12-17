@@ -163,7 +163,7 @@ export function CareerInsights() {
           </p>
         </div>
         {currentUser?.aiRecommendation && (
-          <Badge className="bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 text-sm">
+          <Badge className="bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30 px-3 py-1.5 text-sm">
             <Sparkles className="w-4 h-4 mr-1.5" />
             AI Focus: {currentUser.aiRecommendation}
           </Badge>
@@ -196,7 +196,7 @@ export function CareerInsights() {
               {skillGaps.map((gap) => (
                 <div
                   key={gap.skill}
-                  className="p-4 border border-slate-200 dark:border-gray-700 rounded-xl flex items-start justify-between gap-3 bg-white dark:bg-gray-900/40"
+                  className="p-4 border border-slate-200 dark:border-slate-700 rounded-xl flex items-start justify-between gap-3 bg-white dark:bg-slate-800/70"
                 >
                   <div>
                     <div className="flex items-center gap-2 mb-1">
@@ -207,8 +207,8 @@ export function CareerInsights() {
                         variant="outline"
                         className={
                           gap.importance === "High"
-                            ? "border-red-300 text-red-700"
-                            : "border-amber-300 text-amber-700"
+                            ? "border-red-300 text-red-700 dark:border-red-500/40 dark:text-red-300"
+                            : "border-amber-300 text-amber-700 dark:border-amber-500/40 dark:text-amber-300"
                         }
                       >
                         {gap.importance} Priority
@@ -276,7 +276,7 @@ export function CareerInsights() {
                           {path.title}
                         </h4>
                         {path.isAiPick && (
-                          <Badge className="bg-sky-100 text-sky-700">AI Match</Badge>
+                          <Badge className="bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">AI Match</Badge>
                         )}
                       </div>
                       <p className="text-xs text-slate-500">
@@ -304,7 +304,7 @@ export function CareerInsights() {
                           variant={has ? "secondary" : "outline"}
                           className={
                             has
-                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
                               : "text-xs"
                           }
                         >

@@ -31,7 +31,7 @@ function AvatarDisplay({
         src={src}
         alt="Profile"
         onError={() => setImgError(true)}
-        className={`w-9 h-9 object-cover border border-slate-200 dark:border-gray-700 flex-shrink-0 ${
+        className={`w-9 h-9 object-cover border border-slate-200 dark:border-slate-700 flex-shrink-0 ${
           isCompany ? "rounded-lg object-contain p-0.5 bg-white" : "rounded-full"
         }`}
       />
@@ -125,7 +125,7 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
   const unreadCount = state.notifications.filter((n) => !n.read_at).length;
 
   return (
-    <header className="h-16 bg-white/95 dark:bg-gray-900 border-b border-slate-200 dark:border-gray-800 px-4 md:px-6 flex items-center justify-between gap-2 md:gap-4 backdrop-blur-sm">
+    <header className="h-16 bg-white/95 dark:bg-[#131c2e]/95 border-b border-slate-200 dark:border-slate-800 px-4 md:px-6 flex items-center justify-between gap-2 md:gap-4 backdrop-blur-sm">
       <Button
         variant="ghost"
         size="icon"
@@ -147,16 +147,16 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
                 ? "Search jobs or applicants..."
                 : "Search jobs, companies, or skills..."
             }
-            className="pl-10 bg-slate-50 dark:bg-gray-800 border-slate-200 dark:border-gray-700 w-full"
+            className="pl-10 bg-slate-50 dark:bg-slate-800/90 border-slate-200 dark:border-slate-700 w-full"
           />
         </div>
 
         {search.trim() && searchResults.length > 0 && (
-          <div className="absolute top-12 left-0 right-0 z-50 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-xl shadow-lg overflow-hidden">
+          <div className="absolute top-12 left-0 right-0 z-50 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg overflow-hidden">
             {searchResults.map((item, index) => (
               <button
                 key={`${item.type}-${item.id}-${index}`}
-                className="w-full text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-gray-800 border-b border-slate-100 dark:border-gray-800 last:border-0"
+                className="w-full text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/60 border-b border-slate-100 dark:border-slate-700/60 last:border-0"
                 onClick={() => {
                   const q = encodeURIComponent(item.title);
                   setSearch("");
@@ -215,7 +215,7 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
           type="button"
           onClick={() => navigate(settingsPath)}
           title="Open Profile & Settings"
-          className="flex items-center gap-3 pl-2 md:pl-4 pr-2 py-1 rounded-xl border-l border-slate-200 dark:border-gray-700 hover:bg-slate-50 dark:hover:bg-gray-800/70 transition-colors text-left"
+          className="flex items-center gap-3 pl-2 md:pl-4 pr-2 py-1 rounded-xl border-l border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors text-left"
         >
           <AvatarDisplay
             src={avatarSrc}
@@ -227,7 +227,7 @@ export function Header({ onMenuClick }: { onMenuClick?: () => void }) {
             <div className="font-semibold text-slate-900 dark:text-white leading-tight">
               {userName}
             </div>
-            <div className="text-slate-500 dark:text-gray-400 text-xs">
+            <div className="text-slate-500 dark:text-slate-400 text-xs">
               {userEmail}
             </div>
           </div>

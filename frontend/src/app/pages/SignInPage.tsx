@@ -60,8 +60,8 @@ export default function SignInPage() {
         flex items-center justify-center
         bg-gradient-to-br
         from-slate-100 to-white
-        dark:from-[#020617]
-        dark:to-[#0F172A]
+        dark:from-slate-900
+        dark:to-slate-800
         p-6
         "
         >
@@ -71,9 +71,9 @@ export default function SignInPage() {
             className="
             fixed top-6 right-6
             w-11 h-11 rounded-xl
-            bg-white/80 dark:bg-white/10
+            bg-white/80 dark:bg-slate-800/90
             border border-slate-200
-            dark:border-white/10
+            dark:border-slate-700
             flex items-center justify-center
             text-slate-900 dark:text-white
             shadow-lg
@@ -95,10 +95,10 @@ export default function SignInPage() {
             className="
             w-full max-w-md
             p-8 rounded-3xl
-            bg-white/80 dark:bg-white/5
+            bg-white/90 dark:bg-slate-800/95
             backdrop-blur-2xl
             border border-slate-200
-            dark:border-white/10
+            dark:border-slate-700
             shadow-2xl
             "
         >
@@ -152,9 +152,9 @@ export default function SignInPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 className="
                 w-full pl-12 pr-4 py-4 rounded-xl
-                bg-slate-100 dark:bg-white/5
+                bg-slate-100 dark:bg-slate-900/70
                 border border-slate-200
-                dark:border-white/10
+                dark:border-slate-700
                 focus:outline-none
                 focus:ring-2 focus:ring-sky-500
                 text-slate-900 dark:text-white
@@ -191,9 +191,9 @@ export default function SignInPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 className="
                 w-full pl-12 pr-12 py-4 rounded-xl
-                bg-slate-100 dark:bg-white/5
+                bg-slate-100 dark:bg-slate-900/70
                 border border-slate-200
-                dark:border-white/10
+                dark:border-slate-700
                 focus:outline-none
                 focus:ring-2 focus:ring-sky-500
                 text-slate-900 dark:text-white
@@ -230,9 +230,9 @@ export default function SignInPage() {
             <div
                 className="
                 mb-5 p-4 rounded-xl
-                bg-red-500/10
-                border border-red-500/20
-                text-red-500 text-sm
+                bg-red-500/15
+                border border-red-500/30
+                text-red-600 dark:text-red-300 text-sm
                 "
             >
                 {error}
@@ -263,13 +263,13 @@ export default function SignInPage() {
             onClick={() => navigate("/")}
             className="
             w-full py-4 rounded-xl
-            bg-slate-100 dark:bg-white/5
+            bg-slate-100 dark:bg-slate-700/60
             border border-slate-200
-            dark:border-white/10
-            text-slate-700 dark:text-slate-300
+            dark:border-slate-600
+            text-slate-700 dark:text-slate-200
             font-medium
             hover:bg-slate-200
-            dark:hover:bg-white/10
+            dark:hover:bg-slate-700
             transition-all
             mb-4 flex items-center justify-center gap-2
             "

@@ -81,7 +81,7 @@ const COUNTRIES = [
    SHARED STYLES
 ================================================================ */
 const inputCls =
-  "w-full px-4 py-3.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500 transition-all text-sm";
+  "w-full px-4 py-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500 transition-all text-sm";
 
 /* ================================================================
    FIELD WRAPPER
@@ -172,14 +172,14 @@ function CountryCombobox({
       <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
 
       {open && filtered.length > 0 && (
-        <ul className="absolute z-50 mt-1 w-full rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 shadow-xl max-h-52 overflow-y-auto">
+        <ul className="absolute z-50 mt-1 w-full rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl max-h-52 overflow-y-auto">
           {filtered.map((c) => (
             <li
               key={c}
               onMouseDown={() => handleSelect(c)}
-              className={`px-4 py-2.5 text-sm cursor-pointer hover:bg-sky-50 dark:hover:bg-white/10 transition-colors ${
+              className={`px-4 py-2.5 text-sm cursor-pointer hover:bg-sky-50 dark:hover:bg-slate-700 transition-colors ${
                 c === value
-                  ? "bg-sky-50 dark:bg-white/10 text-sky-600 dark:text-sky-400 font-medium"
+                  ? "bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-300 font-medium"
                   : "text-slate-700 dark:text-slate-200"
               }`}
             >
@@ -227,7 +227,7 @@ function WorkerProfileForm({
             className={`w-24 h-24 rounded-full flex items-center justify-center overflow-hidden border-4 ${
               photoPreview
                 ? "border-sky-500"
-                : "border-dashed border-slate-300 dark:border-white/20 bg-slate-100 dark:bg-white/5"
+                : "border-dashed border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-900/70"
             }`}
           >
             {photoPreview ? (
@@ -327,7 +327,7 @@ function WorkerProfileForm({
               className={`py-3 rounded-xl text-sm font-medium transition-all ${
                 data.gender === g
                   ? "bg-sky-500 text-white shadow-lg shadow-sky-500/30"
-                  : "bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10"
+                  : "bg-slate-100 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:dark:border-slate-600"
               }`}
             >
               {g}
@@ -399,7 +399,7 @@ function WorkerProfileForm({
         <button
           type="button"
           onClick={onSkip}
-          className="py-3.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 text-sm font-medium"
+          className="py-3.5 rounded-xl bg-slate-100 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-medium transition-colors"
         >
           Skip for now
         </button>
@@ -446,7 +446,7 @@ function CompanyProfileForm({
             className={`w-24 h-24 rounded-2xl flex items-center justify-center overflow-hidden border-4 ${
               logoPreview
                 ? "border-blue-500"
-                : "border-dashed border-slate-300 dark:border-white/20 bg-slate-100 dark:bg-white/5"
+                : "border-dashed border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-900/70"
             }`}
           >
             {logoPreview ? (
@@ -538,7 +538,7 @@ function CompanyProfileForm({
         <button
           type="button"
           onClick={onSkip}
-          className="py-3.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 text-sm font-medium"
+          className="py-3.5 rounded-xl bg-slate-100 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-medium transition-colors"
         >
           Skip for now
         </button>
@@ -570,7 +570,7 @@ function StepIndicator({ step }: { step: Step }) {
             {i > 0 && (
               <div
                 className={`h-px w-10 transition-all duration-500 ${
-                  done ? "bg-sky-500" : "bg-slate-200 dark:bg-white/10"
+                  done ? "bg-sky-500" : "bg-slate-200 dark:bg-slate-700"
                 }`}
               />
             )}
@@ -581,7 +581,7 @@ function StepIndicator({ step }: { step: Step }) {
                     ? "bg-sky-500 text-white"
                     : active
                     ? "bg-sky-500 text-white shadow-lg shadow-sky-500/40"
-                    : "bg-slate-100 dark:bg-white/5 text-slate-400"
+                    : "bg-slate-100 dark:bg-slate-700 text-slate-400"
                 }`}
               >
                 {done ? <Check className="w-4 h-4" /> : i + 1}
@@ -900,12 +900,12 @@ export default function SignUpPage() {
      RENDER
   ================================================================ */
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 to-white dark:from-[#020617] dark:to-[#0F172A] p-6">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 to-white dark:from-slate-900 dark:to-slate-800 p-6">
       {/* Theme toggle */}
       <button
         onClick={toggleDarkMode}
         aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-        className="fixed top-6 right-6 w-11 h-11 rounded-xl bg-white/80 dark:bg-white/10 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-900 dark:text-white shadow-lg z-10"
+        className="fixed top-6 right-6 w-11 h-11 rounded-xl bg-white/80 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-900 dark:text-white shadow-lg z-10"
       >
         {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
       </button>
@@ -917,7 +917,7 @@ export default function SignUpPage() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -16 }}
           transition={{ duration: 0.3 }}
-          className="w-full max-w-lg rounded-3xl bg-white/90 dark:bg-[#0F172A] border border-slate-200 dark:border-white/10 shadow-2xl p-8 backdrop-blur-xl"
+          className="w-full max-w-lg rounded-3xl bg-white/90 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 shadow-2xl p-8 backdrop-blur-xl"
         >
           <StepIndicator step={step} />
 
@@ -946,7 +946,7 @@ export default function SignUpPage() {
                         ? r === "Worker"
                           ? "bg-sky-500 text-white shadow-lg shadow-sky-500/30"
                           : "bg-blue-500 text-white shadow-lg shadow-blue-500/30"
-                        : "bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10"
+                        : "bg-slate-100 dark:bg-slate-900/70 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:dark:bg-slate-700/60"
                     }`}
                   >
                     <div className="flex items-center justify-center gap-2">
@@ -958,7 +958,7 @@ export default function SignUpPage() {
               </div>
 
               {error && (
-                <div className="mb-5 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-sm">
+                <div className="mb-5 p-4 rounded-xl bg-red-500/15 border border-red-500/30 text-red-600 dark:text-red-300 text-sm">
                   {error}
                 </div>
               )}
@@ -1002,7 +1002,7 @@ export default function SignUpPage() {
                 </form>
               )}
 
-              <button type="button" onClick={() => navigate("/")} className="w-full py-4 rounded-xl mt-4 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 font-medium text-sm">
+              <button type="button" onClick={() => navigate("/")} className="w-full py-4 rounded-xl mt-4 bg-slate-100 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 font-medium text-sm transition-colors">
                 Cancel
               </button>
 
@@ -1033,7 +1033,7 @@ export default function SignUpPage() {
               </div>
 
               {error && (
-                <div className="mb-5 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-sm">
+                <div className="mb-5 p-4 rounded-xl bg-red-500/15 border border-red-500/30 text-red-600 dark:text-red-300 text-sm">
                   {error}
                 </div>
               )}

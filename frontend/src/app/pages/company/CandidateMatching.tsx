@@ -86,7 +86,7 @@ function CandidateCard({
                   </h3>
 
                   {candidate.matchPercentage > 0 && (
-                    <Badge className="bg-green-100 text-green-700">
+                    <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
                       <Award className="w-3 h-3 mr-1" />
                       {candidate.matchPercentage}% Match
                     </Badge>
@@ -351,7 +351,7 @@ export function CandidateMatching() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="border-yellow-400 text-yellow-600 hover:bg-yellow-50"
+                      className="border-amber-400 text-amber-600 hover:bg-amber-50 dark:border-amber-500/40 dark:text-amber-300 dark:hover:bg-amber-500/15"
                       onClick={() =>
                         updateApplicationStatus(candidate.applicationId, "Screening")
                       }
@@ -414,7 +414,7 @@ export function CandidateMatching() {
                     </Button>
                     <Button
                       size="sm"
-                      className="bg-yellow-500 hover:bg-yellow-600 text-white"
+                      className="bg-amber-600 hover:bg-amber-700 text-white"
                       onClick={() =>
                         updateApplicationStatus(candidate.applicationId, "Screening")
                       }
@@ -460,7 +460,7 @@ export function CandidateMatching() {
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
                         <h3 className="font-semibold dark:text-white">{candidate.name}</h3>
                         {candidate.matchPercentage > 0 && (
-                          <Badge className="bg-yellow-100 text-yellow-700">
+                          <Badge className="bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
                             {candidate.matchPercentage}% Match
                           </Badge>
                         )}

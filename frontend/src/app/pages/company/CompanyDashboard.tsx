@@ -334,7 +334,7 @@ export function CompanyDashboard() {
                           <p className="text-sm text-gray-500">{jobTitle}</p>
                         </div>
 
-                        <Badge className="bg-green-100 text-green-700 shrink-0">
+                        <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 shrink-0">
                           {app.matchScore ?? 0}% match
                         </Badge>
                       </div>
@@ -547,10 +547,19 @@ export function CompanyDashboard() {
             ) : (
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={applicationTrends}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" className="text-xs" />
-                  <YAxis allowDecimals={false} />
-                  <Tooltip />
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-slate-200 dark:stroke-slate-700" />
+                  <XAxis dataKey="name" className="text-xs text-slate-500 dark:text-slate-400" stroke="currentColor" />
+                  <YAxis className="text-xs text-slate-500 dark:text-slate-400" stroke="currentColor" allowDecimals={false} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "var(--popover)",
+                      borderColor: "var(--border)",
+                      color: "var(--popover-foreground)",
+                      borderRadius: "0.75rem",
+                    }}
+                    itemStyle={{ color: "var(--popover-foreground)" }}
+                    labelStyle={{ color: "var(--popover-foreground)" }}
+                  />
                   <Bar dataKey="applicants" fill="#3b82f6" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -573,10 +582,19 @@ export function CompanyDashboard() {
             ) : (
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={matchQuality}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="candidate" className="text-xs" />
-                  <YAxis domain={[0, 100]} />
-                  <Tooltip />
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-slate-200 dark:stroke-slate-700" />
+                  <XAxis dataKey="candidate" className="text-xs text-slate-500 dark:text-slate-400" stroke="currentColor" />
+                  <YAxis className="text-xs text-slate-500 dark:text-slate-400" stroke="currentColor" domain={[0, 100]} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "var(--popover)",
+                      borderColor: "var(--border)",
+                      color: "var(--popover-foreground)",
+                      borderRadius: "0.75rem",
+                    }}
+                    itemStyle={{ color: "var(--popover-foreground)" }}
+                    labelStyle={{ color: "var(--popover-foreground)" }}
+                  />
                   <Bar dataKey="score" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
