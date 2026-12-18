@@ -63,6 +63,15 @@ Gunakan opsi ini jika Anda ingin menambahkan logika lanjutan (misalnya mencatat 
      ```
 3. Tambahkan **Parse JSON** (opsional) lalu **Respond to the agent** untuk mengembalikan hasil rekomendasi (`Rekomendasi Utama`, `Model Confidence`, `Skills`, dll.) ke Copilot Studio.
 
+> **Jika pengguna mengunggah file CV PDF langsung di chat:**
+> Di Topic Copilot Studio, gunakan node **Question** (**Identify: File**, centang **Include file metadata** pada `... > Properties > Entity recognition`), lalu teruskan `{ contentBytes: Topic.CVFile.Content, name: Topic.CVFile.Name }` ke Agent Flow. Di dalam Power Automate, kirim HTTP `POST` ke `https://<PUBLIC_URL>/recommend-file` (header `x-api-key`) dengan body JSON:
+> ```json
+> {
+>   "filename": "<dynamic_content_name>",
+>   "file_base64": "<dynamic_content_contentBytes>"
+> }
+> ```
+
 ---
 
 ## 3. Mengambil Kredensial Embed untuk Web

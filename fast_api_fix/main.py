@@ -1,3 +1,5 @@
+import base64
+import binascii
 import hmac
 import io
 import json
@@ -206,15 +208,14 @@ def health():
     }
 
 
-@app.post('/predict', include_in_schema=False)
-async def predict_cv(file: UploadFile = File(...)):
-    """Endpoint upload PDF untuk backend Laravel."""
-    if not file.filename or not file.filename.lower().endswith('.pdf'):
-        raise HTTPException(400, 'Hanya menerima file PDF.')
+def _extract_pdf_text(content: bytes) -> str:
+    """Ekstrak seluruh teks dari byte file PDF."""
+    try:
+        reader = PyPDF2.PdfReader(io.BytesIO(content))
+    except Exception:
+        raise HTTPException(422, 'File PDF tidak valid atau tidak dapat dibaca.')
 
-    content = await file.read()
     text = ''
-    reader = PyPDF2.PdfReader(io.BytesIO(content))
     for page in reader.pages:
         t = page.extract_text()
         if t:
@@ -223,6 +224,17 @@ async def predict_cv(file: UploadFile = File(...)):
     if not text.strip():
         raise HTTPException(422, 'Tidak ada teks yang dapat diekstrak dari PDF.')
 
+    return text
+
+
+@app.post('/predict', include_in_schema=False)
+async def predict_cv(file: UploadFile = File(...)):
+    """Endpoint upload PDF untuk backend Laravel."""
+    if not file.filename or not file.filename.lower().endswith('.pdf'):
+        raise HTTPException(400, 'Hanya menerima file PDF.')
+
+    content = await file.read()
+    text = _extract_pdf_text(content)
     return _pred(text)
 
 
@@ -295,6 +307,58 @@ def recommend(body: CVText):
     if not body.cv_text.strip():
         raise HTTPException(422, 'Teks CV kosong.')
     return _pred(body.cv_text)
+
+
+MAX_PDF_BYTES = 15 * 1024 * 1024
+
+
+class CVFileBase64(BaseModel):
+    filename: str = Field(
+        default='cv.pdf',
+        description='Nama file CV (harus berakhiran .pdf).',
+        examples=['cv_kandidat.pdf'],
+    )
+    file_base64: str = Field(
+        ...,
+        min_length=1,
+        description='Isi file PDF CV dalam format Base64 (atau data URI base64) dari Copilot Studio / Power Automate.',
+    )
+
+
+@app.post(
+    '/recommend-file',
+    operation_id='recommendJobFromFile',
+    summary='Rekomendasi pekerjaan dari file PDF CV (Base64)',
+    description=(
+        'Menerima file CV PDF dalam format Base64 dari Power Automate atau Copilot Studio, '
+        'mengekstrak teksnya, lalu mengembalikan rekomendasi pekerjaan.'
+    ),
+    response_model=RecommendResponse,
+    dependencies=[Depends(verify_key)],
+)
+def recommend_file(body: CVFileBase64):
+    """Dipanggil Power Automate / Copilot Studio saat user mengunggah file CV PDF."""
+    raw = body.file_base64.strip()
+    if raw.startswith('data:') and ',' in raw:
+        raw = raw.split(',', 1)[1]
+    raw = re.sub(r'\s+', '', raw)
+
+    try:
+        pdf_bytes = base64.b64decode(raw, validate=True)
+    except (binascii.Error, ValueError):
+        raise HTTPException(422, 'Format base64 PDF tidak valid.')
+
+    if not pdf_bytes:
+        raise HTTPException(422, 'File PDF kosong.')
+    if len(pdf_bytes) > MAX_PDF_BYTES:
+        raise HTTPException(413, 'Ukuran file PDF maksimal 15 MB.')
+
+    is_pdf_name = body.filename.strip().lower().endswith('.pdf')
+    if not is_pdf_name and not pdf_bytes.startswith(b'%PDF'):
+        raise HTTPException(400, 'Hanya menerima file PDF.')
+
+    text = _extract_pdf_text(pdf_bytes)
+    return _pred(text)
 
 
 DIRECTLINE_TOKEN_URL = 'https://directline.botframework.com/v3/directline/tokens/generate'
