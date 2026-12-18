@@ -4,6 +4,7 @@ tensorflow
 numpy
 PyPDF2
 python-multipart
-# Integrasi Copilot Studio & WebChat Direct Line
+# Integrasi Copilot Studio, MCP & WebChat Direct Line
 httpx
 python-dotenv
+mcp

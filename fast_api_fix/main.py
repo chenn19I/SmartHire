@@ -1,5 +1,6 @@
 import base64
 import binascii
+from contextlib import asynccontextmanager
 import hmac
 import io
 import json
@@ -10,6 +11,7 @@ import uuid
 from pathlib import Path
 from typing import Optional
 
+import anyio
 import httpx
 import numpy as np
 import PyPDF2
@@ -20,7 +22,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
 from fastapi.security import APIKeyHeader
+from mcp.server.mcpserver import MCPServer
+from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel, Field
+from starlette.routing import Route
 from tensorflow import keras
 from tensorflow.keras.preprocessing.sequence import pad_sequences
 
@@ -238,14 +243,18 @@ async def predict_cv(file: UploadFile = File(...)):
     return _pred(text)
 
 
-# ===================== Integrasi Copilot Studio & Power Automate =====================
+# ===================== Integrasi Copilot Studio, MCP & Power Automate =====================
 api_key_header = APIKeyHeader(name='x-api-key', auto_error=False)
+
+
+def _is_valid_api_key(key: Optional[str]) -> bool:
+    expected = os.getenv('API_KEY', '').strip()
+    return bool(expected and key and hmac.compare_digest(key.strip(), expected))
 
 
 def verify_key(key: Optional[str] = Depends(api_key_header)):
     """Tolak permintaan jika header x-api-key tidak cocok dengan env API_KEY."""
-    expected = os.getenv('API_KEY', '').strip()
-    if not expected or not key or not hmac.compare_digest(key.strip(), expected):
+    if not _is_valid_api_key(key):
         raise HTTPException(401, 'API key tidak valid')
 
 
@@ -325,20 +334,9 @@ class CVFileBase64(BaseModel):
     )
 
 
-@app.post(
-    '/recommend-file',
-    operation_id='recommendJobFromFile',
-    summary='Rekomendasi pekerjaan dari file PDF CV (Base64)',
-    description=(
-        'Menerima file CV PDF dalam format Base64 dari Power Automate atau Copilot Studio, '
-        'mengekstrak teksnya, lalu mengembalikan rekomendasi pekerjaan.'
-    ),
-    response_model=RecommendResponse,
-    dependencies=[Depends(verify_key)],
-)
-def recommend_file(body: CVFileBase64):
-    """Dipanggil Power Automate / Copilot Studio saat user mengunggah file CV PDF."""
-    raw = body.file_base64.strip()
+def _predict_from_base64_pdf(file_base64: str, filename: str = 'cv.pdf') -> dict:
+    """Validasi, decode Base64 PDF, ekstrak teks, lalu jalankan prediksi model."""
+    raw = file_base64.strip()
     if raw.startswith('data:') and ',' in raw:
         raw = raw.split(',', 1)[1]
     raw = re.sub(r'\s+', '', raw)
@@ -353,12 +351,114 @@ def recommend_file(body: CVFileBase64):
     if len(pdf_bytes) > MAX_PDF_BYTES:
         raise HTTPException(413, 'Ukuran file PDF maksimal 15 MB.')
 
-    is_pdf_name = body.filename.strip().lower().endswith('.pdf')
+    is_pdf_name = filename.strip().lower().endswith('.pdf')
     if not is_pdf_name and not pdf_bytes.startswith(b'%PDF'):
         raise HTTPException(400, 'Hanya menerima file PDF.')
 
     text = _extract_pdf_text(pdf_bytes)
     return _pred(text)
+
+
+@app.post(
+    '/recommend-file',
+    operation_id='recommendJobFromFile',
+    summary='Rekomendasi pekerjaan dari file PDF CV (Base64)',
+    description=(
+        'Menerima file CV PDF dalam format Base64 dari Power Automate atau Copilot Studio, '
+        'mengekstrak teksnya, lalu mengembalikan rekomendasi pekerjaan.'
+    ),
+    response_model=RecommendResponse,
+    dependencies=[Depends(verify_key)],
+)
+def recommend_file(body: CVFileBase64):
+    """Dipanggil Power Automate / Copilot Studio saat user mengunggah file CV PDF."""
+    return _predict_from_base64_pdf(body.file_base64, body.filename)
+
+
+# ===================== MCP Streamable HTTP Server (/mcp) =====================
+mcp_server = MCPServer(
+    'SmartHire',
+    title='SmartHire CV Job Recommender MCP',
+    description=(
+        'Server MCP SmartHire untuk menganalisis teks CV, daftar skill, atau file PDF CV '
+        'dan mengembalikan rekomendasi pekerjaan beserta tingkat keyakinan model.'
+    ),
+    version='2.1.0',
+)
+
+
+@mcp_server.tool(
+    name='recommend_job',
+    title='Rekomendasi Pekerjaan dari Teks CV atau Skill',
+    description=(
+        'Menganalisis teks CV lengkap atau daftar skill pengguna lalu mengembalikan '
+        'rekomendasi pekerjaan utama, Model Confidence, MAE Score, dan daftar skill yang cocok.'
+    ),
+)
+async def mcp_recommend_job(cv_text: str) -> dict:
+    """Jalankan rekomendasi pekerjaan dari teks CV atau daftar skill."""
+    if not cv_text.strip():
+        raise ValueError('Teks CV tidak boleh kosong.')
+    return await anyio.to_thread.run_sync(_pred, cv_text)
+
+
+@mcp_server.tool(
+    name='recommend_job_from_file',
+    title='Rekomendasi Pekerjaan dari File PDF CV (Base64)',
+    description=(
+        'Menganalisis file CV berformat PDF yang dikirim dalam bentuk string Base64 '
+        'lalu mengembalikan rekomendasi pekerjaan utama, Model Confidence, dan skill yang cocok.'
+    ),
+)
+async def mcp_recommend_job_from_file(file_base64: str, filename: str = 'cv.pdf') -> dict:
+    """Jalankan rekomendasi pekerjaan dari file PDF CV dalam format Base64."""
+    try:
+        return await anyio.to_thread.run_sync(_predict_from_base64_pdf, file_base64, filename)
+    except HTTPException as exc:
+        raise ValueError(exc.detail) from exc
+
+
+class _ApiKeyMCPApp:
+    """Lindungi endpoint Streamable HTTP MCP dengan header x-api-key."""
+
+    def __init__(self, asgi_app):
+        self.asgi_app = asgi_app
+
+    async def __call__(self, scope, receive, send):
+        if scope['type'] == 'http':
+            headers = {
+                k.decode('latin-1').lower(): v.decode('latin-1')
+                for k, v in scope.get('headers', [])
+            }
+            if not _is_valid_api_key(headers.get('x-api-key')):
+                resp = JSONResponse({'detail': 'API key tidak valid'}, status_code=401)
+                await resp(scope, receive, send)
+                return
+        await self.asgi_app(scope, receive, send)
+
+
+mcp_subapp = mcp_server.streamable_http_app(
+    streamable_http_path='/',
+    stateless_http=True,
+    host='0.0.0.0',
+    transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
+)
+_mcp_guarded_app = _ApiKeyMCPApp(mcp_subapp.routes[0].endpoint)
+app.router.routes.append(
+    Route('/mcp', endpoint=_mcp_guarded_app, methods=['GET', 'POST', 'DELETE'], include_in_schema=False)
+)
+app.router.routes.append(
+    Route('/mcp/', endpoint=_mcp_guarded_app, methods=['GET', 'POST', 'DELETE'], include_in_schema=False)
+)
+
+
+@asynccontextmanager
+async def _app_lifespan(_: FastAPI):
+    async with mcp_subapp.router.lifespan_context(mcp_subapp):
+        yield
+
+
+app.router.lifespan_context = _app_lifespan
 
 
 DIRECTLINE_TOKEN_URL = 'https://directline.botframework.com/v3/directline/tokens/generate'

@@ -40,13 +40,22 @@ Dokumen ini menjelaskan cara menghubungkan chatbot **Microsoft Copilot Studio** 
 
 Buka agent Anda di Microsoft Copilot Studio (`Tools` > `Add a tool`).
 
-### Opsi A — Langsung ke FastAPI (REST API Tool)
+### Opsi A — Langsung ke FastAPI via MCP Server (Direkomendasikan jika tab `REST API` tidak tersedia)
+1. Di panel **Alat**, klik **`+`** > tab **`MCP`** (atau **`+ Tambahkan` > Model Context Protocol**).
+2. Isi form **Tambahkan server MCP**:
+   - **Nama server:** `SmartHire CV Recommender`
+   - **Deskripsi server:** `Menganalisis teks CV, daftar skill, atau file PDF CV pengguna untuk memberikan rekomendasi pekerjaan SmartHire.`
+   - **URL Server:** `https://<PUBLIC_URL>/mcp`
+   - **Autentikasi:** pilih **Kunci API** (`Header`), **Nama header:** `x-api-key`, **Nilai kunci:** isi dengan `API_KEY` dari `.env`.
+3. Klik **Tambahkan** — otomatis muncul 2 tool: `recommend_job` (teks CV/skill) dan `recommend_job_from_file` (PDF Base64).
+
+### Opsi B — Langsung ke FastAPI via REST API Tool (jika tab `REST API` tersedia)
 1. Pilih **New tool** > **REST API**.
 2. Import skema OpenAPI dari `https://<PUBLIC_URL>/openapi.json` (atau atur manual ke `POST https://<PUBLIC_URL>/recommend` dengan body `{"cv_text": "<string>"}`).
 3. Pada konfigurasi autentikasi, pilih **API key** di **Header** dengan nama `x-api-key` dan isi nilainya sesuai `API_KEY` di `.env`.
 4. Uji tool `recommendJob` dengan input skill/teks CV, misalnya `"Python, TensorFlow, Pandas, SQL"`.
 
-### Opsi B — Melalui Power Automate (Opsional, jika butuh orkestrasi tambahan)
+### Opsi C — Melalui Power Automate (Opsional, jika butuh orkestrasi tambahan)
 Gunakan opsi ini jika Anda ingin menambahkan logika lanjutan (misalnya mencatat riwayat ke Excel/SharePoint/Dataverse atau mengirim email) sebelum/sesudah memanggil FastAPI:
 1. Di Copilot Studio, tambahkan tool **New agent flow** / **Power Automate flow** dengan trigger *When an agent calls the flow* (input teks `cv_text`).
 2. Tambahkan action **HTTP**:
