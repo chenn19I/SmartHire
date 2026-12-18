@@ -3,3 +3,6 @@ uvicorn
 tensorflow
 numpy
 PyPDF2
+# Integrasi Copilot Studio & WebChat Direct Line
+httpx
+python-dotenv
